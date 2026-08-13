@@ -19,6 +19,52 @@
 
     <div class="card-body">
 
+        <form method="get" class="mb-4">
+
+            <div class="row g-2 align-items-center">
+
+                <div class="col-md-8">
+
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control"
+                        placeholder="Buscar por nome, setor ou função..."
+                        value="{{ busca }}"
+                    >
+
+                </div>
+
+                <div class="col-auto">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+                        Buscar
+                    </button>
+
+                </div>
+
+                {% if busca %}
+
+                <div class="col-auto">
+
+                    <a
+                        href="{% url 'listar_funcionarios' %}"
+                        class="btn btn-outline-secondary"
+                    >
+                        Limpar
+                    </a>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </form>
+
         <table class="table table-hover align-middle">
 
             <thead>
@@ -101,15 +147,24 @@
 
                 {% empty %}
 
-                <tr>
+                    <tr>
 
-                    <td colspan="5" class="text-center">
+                        <td colspan="5" class="text-center py-4">
 
-                        Nenhum funcionário cadastrado.
+                            {% if busca %}
 
-                    </td>
+                                Nenhum funcionário encontrado para
+                                <strong>"{{ busca }}"</strong>.
 
-                </tr>
+                            {% else %}
+
+                                Nenhum funcionário cadastrado.
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
 
                 {% endfor %}
 

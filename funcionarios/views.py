@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect
+from django.db.models import Q
 from .models import Funcionario
 from .forms import FuncionarioForm
 from django.shortcuts import render, redirect, get_object_or_404
@@ -22,13 +23,25 @@ from entregas.models import EntregaEPI
 @login_required
 def listar_funcionarios(request):
 
+    busca = request.GET.get('q', '').strip()
+
     funcionarios = Funcionario.objects.all()
+
+    if busca:
+        funcionarios = funcionarios.filter(
+            Q(nome__icontains=busca) |
+            Q(setor__icontains=busca) |
+            Q(funcao__icontains=busca)
+        )
+
+    funcionarios = funcionarios.order_by('nome')
 
     return render(
         request,
         'funcionarios/listar.html',
         {
-            'funcionarios': funcionarios
+            'funcionarios': funcionarios,
+            'busca': busca,
         }
     )
 
