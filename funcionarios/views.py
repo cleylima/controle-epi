@@ -166,10 +166,15 @@ def historico_funcionario(request, pk):
 
 @login_required
 def gerar_ficha_epi_pdf(request, pk):
+
     from reportlab.platypus import Image
     from django.conf import settings
     import os
-    from reportlab.platypus import Image
+
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.units import cm
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT
+    from reportlab.lib.styles import ParagraphStyle
 
     funcionario = get_object_or_404(
         Funcionario,
@@ -186,40 +191,59 @@ def gerar_ficha_epi_pdf(request, pk):
         content_type='application/pdf'
     )
 
-    response[
-        'Content-Disposition'
-    ] = (
-        f'inline; '
-        f'filename=ficha_epi_{funcionario.id}.pdf'
+    response['Content-Disposition'] = (
+        f'inline; filename=ficha_epi_{funcionario.id}.pdf'
     )
 
-    doc = SimpleDocTemplate(response)
+    doc = SimpleDocTemplate(
+        response,
+        pagesize=A4,
+        rightMargin=1.2 * cm,
+        leftMargin=1.2 * cm,
+        topMargin=1.2 * cm,
+        bottomMargin=1.2 * cm,
+    )
 
     styles = getSampleStyleSheet()
 
-    elementos = []
-    
-    logo_path = os.path.join(
-        settings.BASE_DIR,
-        'static',
-        'img',
-        'logoecocristal.png'
+    estilo_normal = ParagraphStyle(
+        'TextoNormal',
+        parent=styles['Normal'],
+        fontName='Helvetica',
+        fontSize=9,
+        leading=11,
     )
 
-    if os.path.exists(logo_path):
+    estilo_tabela = ParagraphStyle(
+        'TextoTabela',
+        parent=styles['Normal'],
+        fontName='Helvetica',
+        fontSize=7,
+        leading=8,
+        alignment=TA_LEFT,
+        splitLongWords=True,
+    )
 
-        logo = Image(
-            logo_path,
-            width=120,
-            height=60
-        )
+    estilo_tabela_centro = ParagraphStyle(
+        'TextoTabelaCentro',
+        parent=estilo_tabela,
+        alignment=TA_CENTER,
+    )
 
-        elementos.append(logo)
+    estilo_cabecalho = ParagraphStyle(
+        'CabecalhoTabela',
+        parent=styles['Normal'],
+        fontName='Helvetica-Bold',
+        fontSize=7,
+        leading=8,
+        alignment=TA_CENTER,
+    )
 
-        elementos.append(
-            Spacer(1, 10)
-        )
+    elementos = []
 
+    # =========================
+    # TÍTULO
+    # =========================
 
     elementos.append(
         Paragraph(
@@ -230,85 +254,33 @@ def gerar_ficha_epi_pdf(request, pk):
 
     elementos.append(Spacer(1, 20))
 
-    # Dados do funcionário
+    # =========================
+    # DADOS DO FUNCIONÁRIO
+    # =========================
 
     elementos.append(
         Paragraph(
             f'<b>Funcionário:</b> {funcionario.nome}',
-            styles['Normal']
+            estilo_normal
         )
     )
 
     elementos.append(
         Paragraph(
             f'<b>Setor:</b> {funcionario.setor}',
-            styles['Normal']
+            estilo_normal
         )
     )
 
     elementos.append(
         Paragraph(
             f'<b>Função:</b> {funcionario.funcao}',
-            styles['Normal']
+            estilo_normal
         )
     )
 
-    elementos.append(
-        Paragraph(
-            f'<b>Data de Emissão:</b> {date.today().strftime("%d/%m/%Y")}',
-            styles['Normal']
-        )
-    )
-
-    elementos.append(Spacer(1, 20))
-
-    # Tabela
-
-    dados = [
-        ['EPI', 'Quantidade', 'Data Entrega']
-    ]
-
-    for entrega in entregas:
-
-        dados.append([
-            entrega.epi.nome,
-            str(entrega.quantidade),
-            entrega.data_entrega.strftime('%d/%m/%Y')
-        ])
-
-    tabela = Table(
-        dados,
-        colWidths=[250, 100, 120]
-    )
-
-    tabela.setStyle(
-        TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#D9EAD3')),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('ALIGN', (1, 1), (-1, -1), 'CENTER'),
-        ])
-    )
-
-    elementos.append(tabela)
-
-    elementos.append(Spacer(1, 30))
-
-    # Declaração
-
-    elementos.append(
-        Paragraph(
-            '''
-            Declaro ter recebido os equipamentos de proteção
-            individual descritos acima e estar ciente da
-            obrigatoriedade de sua utilização.
-            ''',
-            styles['Normal']
-        )
-    )
-
-    elementos.append(Spacer(1, 30))
-    
+    # Pega a entrega mais recente apenas para
+    # mostrar o status geral no cabeçalho
     ultima_entrega = entregas.first()
 
     if ultima_entrega:
@@ -322,126 +294,179 @@ def gerar_ficha_epi_pdf(request, pk):
         elementos.append(
             Paragraph(
                 f'<b>Recebimento Confirmado:</b> {status}',
-                styles['Normal']
+                estilo_normal
             )
         )
-        
-    if ultima_entrega.metodo_confirmacao:
 
-        elementos.append(
-            Paragraph(
-                (
+        if ultima_entrega.metodo_confirmacao:
+
+            elementos.append(
+                Paragraph(
                     '<b>Método de Confirmação:</b> '
-                    f'{ultima_entrega.get_metodo_confirmacao_display()}'
-                ),
-                styles['Normal']
+                    f'{ultima_entrega.get_metodo_confirmacao_display()}',
+                    estilo_normal
+                )
             )
+
+    elementos.append(Spacer(1, 20))
+
+    # =========================
+    # TABELA
+    # =========================
+
+    dados = [
+        [
+            Paragraph('QTD', estilo_cabecalho),
+            Paragraph("EPI's", estilo_cabecalho),
+            Paragraph('DATA DE<br/>ENTREGA', estilo_cabecalho),
+            Paragraph('CA', estilo_cabecalho),
+            Paragraph('IP da Confirmação', estilo_cabecalho),
+            Paragraph('Token de Confirmação', estilo_cabecalho),
+        ]
+    ]
+
+    for entrega in entregas:
+
+        # Token pode ser muito grande.
+        # Inserimos espaços invisíveis após os hífens para facilitar quebra.
+        token = entrega.token_confirmacao or '-'
+        token = token.replace('-', '-&#8203;')
+
+        ip = entrega.ip_confirmacao or '-'
+
+        ca = (
+            entrega.epi.ca
+            if entrega.epi.ca
+            else '-'
         )
 
-    if ultima_entrega.data_confirmacao:
-
-        elementos.append(
+        dados.append([
             Paragraph(
-                (
-                    '<b>Data da Confirmação:</b> '
-                    f'{ultima_entrega.data_confirmacao.strftime("%d/%m/%Y %H:%M")}'
-                ),
-                styles['Normal']
-            )
-        )
-        
-    if ultima_entrega.ip_confirmacao:
+                str(entrega.quantidade),
+                estilo_tabela_centro
+            ),
 
-        elementos.append(
             Paragraph(
-                (
-                    '<b>IP da Confirmação:</b> '
-                    f'{ultima_entrega.ip_confirmacao}'
-                ),
-                styles['Normal']
-            )
-        )
-        
-    if ultima_entrega.user_agent_confirmacao:
+                entrega.epi.nome,
+                estilo_tabela
+            ),
 
-        dispositivo = (
-            ultima_entrega.user_agent_confirmacao[:60]
-        )
-
-        elementos.append(
             Paragraph(
-                (
-                    '<b>Dispositivo:</b> '
-                    f'{dispositivo}...'
-                ),
-                styles['Normal']
-            )
-        )
+                entrega.data_entrega.strftime('%d/%m/%Y'),
+                estilo_tabela_centro
+            ),
 
-    if ultima_entrega.token_confirmacao:
-
-        elementos.append(
             Paragraph(
-                (
-                    '<b>Token de Confirmação:</b> '
-                    f'{ultima_entrega.token_confirmacao}'
-                ),
-                styles['Normal']
-            )
-        )
+                str(ca),
+                estilo_tabela_centro
+            ),
 
-        elementos.append(
             Paragraph(
-                '<b>Método de Confirmação:</b> QR Code',
-                styles['Normal']
-            )
-        )
+                str(ip),
+                estilo_tabela_centro
+            ),
+
+            Paragraph(
+                token,
+                estilo_tabela_centro
+            ),
+        ])
+
+    tabela = Table(
+        dados,
+        colWidths=[
+            0.8 * cm,   # QTD
+            6.0 * cm,   # EPI
+            2.0 * cm,   # DATA
+            1.5 * cm,   # CA
+            2.5 * cm,   # IP
+            5.2 * cm,   # TOKEN
+        ],
+        repeatRows=1,
+        hAlign='CENTER'
+    )
+
+    tabela.setStyle(
+        TableStyle([
+            (
+                'BACKGROUND',
+                (0, 0),
+                (-1, 0),
+                colors.HexColor('#D9EAD3')
+            ),
+
+            (
+                'GRID',
+                (0, 0),
+                (-1, -1),
+                0.5,
+                colors.black
+            ),
+
+            (
+                'VALIGN',
+                (0, 0),
+                (-1, -1),
+                'MIDDLE'
+            ),
+
+            (
+                'ALIGN',
+                (0, 0),
+                (0, -1),
+                'CENTER'
+            ),
+
+            (
+                'TOPPADDING',
+                (0, 0),
+                (-1, -1),
+                4
+            ),
+
+            (
+                'BOTTOMPADDING',
+                (0, 0),
+                (-1, -1),
+                4
+            ),
+
+            (
+                'LEFTPADDING',
+                (0, 0),
+                (-1, -1),
+                3
+            ),
+
+            (
+                'RIGHTPADDING',
+                (0, 0),
+                (-1, -1),
+                3
+            ),
+        ])
+    )
+
+    elementos.append(tabela)
+
+    elementos.append(Spacer(1, 25))
+
+    # =========================
+    # DECLARAÇÃO
+    # =========================
 
     elementos.append(
-        Spacer(1, 20)
-    )
-
-    if (
-        ultima_entrega and
-        ultima_entrega.assinatura
-    ):
-
-        # elementos.append(
-        #     Paragraph(
-        #         '<b>Assinatura do Colaborador</b>',
-        #         styles['Normal']
-        #     )
-        # )
-
-        assinatura_img = Image(
-            ultima_entrega.assinatura.path,
-            width=180,
-            height=80
+        Paragraph(
+            '''
+            Declaro ter recebido os equipamentos de proteção
+            individual descritos acima e estar ciente da
+            obrigatoriedade de sua utilização.
+            ''',
+            estilo_normal
         )
-        assinatura_img.hAlign = 'LEFT'
-
-
-        elementos.append(assinatura_img)
-
-        elementos.append(Spacer(1, 20))
-
-    # Assinaturas
-
-    assinaturas = Table(
-        [
-            [
-                '________________________',
-                '________________________'
-            ],
-            [
-                'Assinatura do Colaborador',
-                'Responsável pela Entrega'
-            ]
-        ],
-        colWidths=[250, 250]
     )
 
-    elementos.append(assinaturas)
+    elementos.append(Spacer(1, 35))
 
     doc.build(elementos)
 
