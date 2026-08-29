@@ -4,94 +4,781 @@
 
 {% block content %}
 
-    <h2 class="mb-4">
+<style>
+
+    .page-header {
+        margin-bottom: 24px;
+    }
+
+    .page-title {
+        margin: 0;
+        font-size: 31px;
+        font-weight: 700;
+    }
+
+    .page-subtitle {
+        margin: 5px 0 0;
+        color: #7a899b;
+        font-size: 14px;
+    }
+
+
+    /* ============================
+       CARDS
+    ============================ */
+
+    .delivery-card {
+        margin-bottom: 20px;
+
+        overflow: hidden;
+
+        border: 1px solid rgba(207,220,233,.65);
+        border-radius: 16px;
+
+        background: #ffffff;
+
+        box-shadow:
+            0 8px 24px
+            rgba(18,46,72,.055);
+    }
+
+    .delivery-card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        padding: 18px 22px;
+
+        border-bottom:
+            1px solid #edf1f5;
+
+        color: #1d2f44;
+
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .delivery-card-header i {
+        color: #1684ff;
+        font-size: 19px;
+    }
+
+    .delivery-card-body {
+        padding: 22px;
+    }
+
+
+    /* ============================
+       GRID
+    ============================ */
+
+    .delivery-grid-top {
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1fr);
+
+        gap: 20px;
+
+        margin-bottom: 20px;
+    }
+
+    .delivery-grid-items {
+        display: grid;
+
+        grid-template-columns:
+            1.15fr
+            .75fr
+            1.15fr;
+
+        gap: 20px;
+
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        min-width: 0;
+    }
+
+    .form-group label {
+        display: block;
+
+        margin-bottom: 7px;
+
+        color: #415269;
+
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .required {
+        color: #dc3545;
+    }
+
+
+    /* ============================
+       CAMPOS DJANGO
+    ============================ */
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        min-height: 50px;
+
+        padding: 10px 13px;
+
+        border:
+            1px solid #d8e2eb;
+
+        border-radius: 9px;
+
+        outline: none;
+
+        background: #ffffff;
+
+        color: #26384d;
+
+        font-size: 14px;
+
+        transition:
+            border-color .2s ease,
+            box-shadow .2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: #1684ff;
+
+        box-shadow:
+            0 0 0
+            3px
+            rgba(22,132,255,.10);
+    }
+
+    .form-group select {
+        cursor: pointer;
+    }
+
+
+    /* ============================
+       ERRO DE CAMPO
+    ============================ */
+
+    .field-error {
+        margin-top: 5px;
+
+        color: #c93847;
+
+        font-size: 11px;
+    }
+
+
+    /* ============================
+       ADICIONAR EPI
+    ============================ */
+
+    .btn-add-item {
+        width: 100%;
+        min-height: 48px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+
+        border:
+            1px dashed
+            rgba(22,132,255,.45);
+
+        border-radius: 9px;
+
+        background:
+            rgba(22,132,255,.035);
+
+        color: #1178df;
+
+        font-size: 14px;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition: .18s ease;
+    }
+
+    .btn-add-item:hover {
+        border-color: #1684ff;
+
+        background:
+            rgba(22,132,255,.09);
+
+        color: #0867c8;
+    }
+
+
+    /* ============================
+       TABELA
+    ============================ */
+
+    .items-table {
+        width: 100%;
+
+        margin: 0;
+
+        border-collapse: collapse;
+    }
+
+    .items-table thead th {
+        padding: 12px 8px;
+
+        border-bottom:
+            1px solid #dfe7ef;
+
+        color: #44566c;
+
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .items-table tbody td {
+        padding: 12px 8px;
+
+        border-bottom:
+            1px solid #edf1f5;
+
+        color: #26384d;
+
+        font-size: 13px;
+
+        vertical-align: middle;
+    }
+
+
+    /* ============================
+       ESTADO VAZIO
+    ============================ */
+
+    .empty-items {
+        min-height: 180px;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        text-align: center;
+    }
+
+    .empty-items-icon {
+        width: 64px;
+        height: 64px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        margin-bottom: 12px;
+
+        border-radius: 18px;
+
+        background:
+            rgba(22,132,255,.09);
+
+        color: #1684ff;
+
+        font-size: 29px;
+    }
+
+    .empty-items-title {
+        color: #26384d;
+
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .empty-items-description {
+        margin-top: 5px;
+
+        color: #8492a3;
+
+        font-size: 12px;
+    }
+
+
+    /* ============================
+       REGISTRAR
+    ============================ */
+
+    .delivery-actions {
+        display: flex;
+        justify-content: flex-end;
+
+        margin-top: 20px;
+        padding-top: 20px;
+
+        border-top:
+            1px solid #edf1f5;
+    }
+
+    .btn-register {
+        min-width: 390px;
+        min-height: 48px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+
+        border: none;
+        border-radius: 9px;
+
+        background:
+            linear-gradient(
+                90deg,
+                #159653,
+                #21a861
+            );
+
+        color: white;
+
+        font-size: 14px;
+        font-weight: 600;
+
+        box-shadow:
+            0 7px 18px
+            rgba(21,150,83,.16);
+
+        cursor: pointer;
+
+        transition: .2s ease;
+    }
+
+    .btn-register:hover {
+        filter: brightness(1.04);
+        transform: translateY(-1px);
+    }
+
+
+    /* ============================
+       ERRO GERAL
+    ============================ */
+
+    .form-error {
+        margin-bottom: 18px;
+
+        padding: 12px 14px;
+
+        border:
+            1px solid rgba(220,53,69,.16);
+
+        border-radius: 9px;
+
+        background:
+            rgba(220,53,69,.07);
+
+        color: #b73543;
+
+        font-size: 13px;
+    }
+
+
+    /* ============================
+       RESPONSIVO
+    ============================ */
+
+    @media (max-width: 950px) {
+
+        .delivery-grid-top,
+        .delivery-grid-items {
+            grid-template-columns: 1fr;
+        }
+
+        .btn-register {
+            width: 100%;
+            min-width: 0;
+        }
+
+    }
+
+</style>
+
+
+
+<div class="page-header">
+
+    <h2 class="page-title">
         Nova Entrega de EPI
     </h2>
 
-    <form method="post" id="formEntrega">
+    <p class="page-subtitle">
+        Registre uma nova entrega e adicione os equipamentos que serão vinculados ao colaborador
+    </p>
 
-        {% csrf_token %}
+</div>
 
-        {% if form.errors %}
-        <div class="alert alert-danger">
-            {{ form.errors }}
-            </div>
-            {% endif %}
 
-            <div class="card card-modern">
 
-                <div class="card-body">
+<form
+    method="post"
+    id="formEntrega"
+>
 
-                    {{ form.as_p }}
+    {% csrf_token %}
 
-                    <hr>
 
-                    <button
-                        type="button"
-                        id="btnAdicionar"
-                        class="btn btn-primary w-100"
-                    >
-                        ➕ Adicionar EPI
-                    </button>
+    {% if form.non_field_errors %}
 
-                    <div class="card shadow-sm">
+        <div class="form-error">
 
-                    <div class="card-header bg-light">
+            <i class="bi bi-exclamation-circle"></i>
 
-                        <h5 class="mb-0">
-                            🦺 Itens desta Entrega
-                        </h5>
-
-                    </div>
-
-                    <div class="card-body">
-
-                        <table class="table table-sm" id="tabelaItens">
-
-                            <thead>
-
-                                <tr>
-
-                                    <th>EPI</th>
-                                    <th>Qtd</th>
-                                    <th>Motivo</th>
-                                    <th></th>
-
-                                </tr>
-
-                            </thead>
-
-                            <tbody>
-
-                            </tbody>
-
-                        </table>
-
-                        <div class="d-grid mt-3">
-
-                            <input
-                                type="hidden"
-                                id="itensEntrega"
-                                name="itens_entrega"
-                            >
-
-                            <button
-                                type="submit"
-                                class="btn btn-success"
-                                id="btnRegistrarEntrega">
-                                ✅ Registrar Entrega
-                            </button>
-                        </div>
-
-                    </div>
-
-                </div>  
-            </div>
+            {{ form.non_field_errors }}
 
         </div>
 
-    </form>
+    {% endif %}
 
-    <script src="{% static 'js/entregas.js' %}"></script>
+
+
+    <!-- ============================
+         DADOS DA ENTREGA
+    ============================ -->
+
+    <section class="delivery-card">
+
+        <div class="delivery-card-header">
+
+            <i class="bi bi-clipboard2-check"></i>
+
+            Dados da entrega
+
+        </div>
+
+
+        <div class="delivery-card-body">
+
+
+            <!-- PRIMEIRA LINHA -->
+
+            <div class="delivery-grid-top">
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.funcionario.id_for_label }}">
+
+                        Funcionário
+                        <span class="required">*</span>
+
+                    </label>
+
+                    {{ form.funcionario }}
+
+                    {% for erro in form.funcionario.errors %}
+
+                        <div class="field-error">
+                            {{ erro }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.data_entrega.id_for_label }}">
+
+                        Data da entrega
+                        <span class="required">*</span>
+
+                    </label>
+
+                    {{ form.data_entrega }}
+
+                    {% for erro in form.data_entrega.errors %}
+
+                        <div class="field-error">
+                            {{ erro }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- SEGUNDA LINHA -->
+
+            <div class="delivery-grid-items">
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.epi.id_for_label }}">
+
+                        EPI
+                        <span class="required">*</span>
+
+                    </label>
+
+                    {{ form.epi }}
+
+                    {% for erro in form.epi.errors %}
+
+                        <div class="field-error">
+                            {{ erro }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.quantidade.id_for_label }}">
+
+                        Quantidade
+                        <span class="required">*</span>
+
+                    </label>
+
+                    {{ form.quantidade }}
+
+                    {% for erro in form.quantidade.errors %}
+
+                        <div class="field-error">
+                            {{ erro }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.motivo.id_for_label }}">
+
+                        Motivo
+                        <span class="required">*</span>
+
+                    </label>
+
+                    {{ form.motivo }}
+
+                    {% for erro in form.motivo.errors %}
+
+                        <div class="field-error">
+                            {{ erro }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+            </div>
+
+
+
+            <button
+                type="button"
+                id="btnAdicionar"
+                class="btn-add-item"
+            >
+
+                <i class="bi bi-plus-lg"></i>
+
+                Adicionar EPI
+
+            </button>
+
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ============================
+         ITENS DESTA ENTREGA
+    ============================ -->
+
+    <section class="delivery-card">
+
+        <div class="delivery-card-header">
+
+            <i class="bi bi-shield-check"></i>
+
+            Itens desta entrega
+
+        </div>
+
+
+        <div class="delivery-card-body">
+
+
+            <div class="table-responsive">
+
+                <table
+                    class="items-table"
+                    id="tabelaItens"
+                >
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                EPI
+                            </th>
+
+                            <th>
+                                Qtd
+                            </th>
+
+                            <th>
+                                Motivo
+                            </th>
+
+                            <th>
+                                Ações
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+
+            <!-- ESTADO VAZIO -->
+
+            <div
+                class="empty-items"
+                id="emptyItens"
+            >
+
+                <div class="empty-items-icon">
+
+                    <i class="bi bi-box-seam"></i>
+
+                </div>
+
+                <div class="empty-items-title">
+
+                    Nenhum item adicionado
+
+                </div>
+
+                <div class="empty-items-description">
+
+                    Adicione EPIs para compor esta entrega.
+
+                </div>
+
+            </div>
+
+
+
+            <input
+                type="hidden"
+                id="itensEntrega"
+                name="itens_entrega"
+            >
+
+
+
+            <div class="delivery-actions">
+
+                <button
+                    type="submit"
+                    class="btn-register"
+                    id="btnRegistrarEntrega"
+                >
+
+                    <i class="bi bi-check2"></i>
+
+                    Registrar Entrega
+
+                </button>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+</form>
+
+
+
+<script src="{% static 'js/entregas.js' %}"></script>
+
+
+<script>
+
+    /*
+        Apenas controla a mensagem de tabela vazia.
+        Não interfere na lógica do entregas.js.
+    */
+
+    const tabelaItens =
+        document.querySelector(
+            "#tabelaItens tbody"
+        );
+
+    const emptyItens =
+        document.getElementById(
+            "emptyItens"
+        );
+
+
+    function atualizarEstadoVazio() {
+
+        if (!tabelaItens || !emptyItens) {
+            return;
+        }
+
+        emptyItens.style.display =
+            tabelaItens.children.length > 0
+                ? "none"
+                : "flex";
+    }
+
+
+    atualizarEstadoVazio();
+
+
+    const observer =
+        new MutationObserver(
+            atualizarEstadoVazio
+        );
+
+
+    observer.observe(
+        tabelaItens,
+        {
+            childList: true
+        }
+    );
+
+</script>
 
 {% endblock %}

@@ -2,169 +2,834 @@
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<style>
 
-    <h2>Funcionários</h2>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
 
-    <a href="{% url 'novo_funcionario' %}"
-       class="btn btn-primary">
+        margin-bottom: 24px;
+    }
 
-        + Novo Funcionário
+    .page-title {
+        margin: 0;
+
+        font-size: 31px;
+        font-weight: 700;
+    }
+
+    .page-subtitle {
+        margin: 5px 0 0;
+
+        color: #7a899b;
+
+        font-size: 14px;
+    }
+
+    .btn-new {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+
+        padding: 10px 16px;
+
+        border-radius: 9px;
+
+        background: #1684ff;
+        border: 1px solid #1684ff;
+
+        color: white;
+
+        text-decoration: none;
+
+        font-size: 14px;
+        font-weight: 600;
+
+        box-shadow:
+            0 7px 18px
+            rgba(22,132,255,.17);
+
+        transition:
+            .2s ease;
+    }
+
+    .btn-new:hover {
+        background: #0876ec;
+        border-color: #0876ec;
+
+        color: white;
+
+        transform: translateY(-1px);
+    }
+
+
+    /* ====================================
+       CARD PRINCIPAL
+    ==================================== */
+
+    .employees-card {
+        border:
+            1px solid
+            rgba(207,220,233,.65);
+
+        border-radius: 16px;
+
+        background: white;
+
+        box-shadow:
+            0 8px 24px
+            rgba(18,46,72,.055);
+    }
+
+    .employees-card-body {
+        padding: 20px;
+    }
+
+
+    /* ====================================
+       BUSCA
+    ==================================== */
+
+    .search-form {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        margin-bottom: 22px;
+    }
+
+    .search-wrapper {
+        flex: 1;
+
+        position: relative;
+    }
+
+    .search-icon {
+        position: absolute;
+
+        left: 15px;
+        top: 50%;
+
+        transform:
+            translateY(-50%);
+
+        color: #93a3b4;
+
+        font-size: 16px;
+
+        pointer-events: none;
+    }
+
+    .search-input {
+        width: 100%;
+        min-height: 46px;
+
+        padding:
+            10px 15px
+            10px 42px;
+
+        border:
+            1px solid
+            #d8e2eb;
+
+        border-radius: 9px;
+
+        outline: none;
+
+        color: #23354a;
+
+        font-size: 14px;
+
+        transition:
+            .2s ease;
+    }
+
+    .search-input::placeholder {
+        color: #96a4b5;
+    }
+
+    .search-input:focus {
+        border-color: #1684ff;
+
+        box-shadow:
+            0 0 0
+            3px
+            rgba(22,132,255,.10);
+    }
+
+    .btn-search {
+        min-height: 46px;
+
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+
+        padding: 0 17px;
+
+        border: 0;
+        border-radius: 9px;
+
+        background: #1684ff;
+
+        color: white;
+
+        font-size: 14px;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition:
+            .2s ease;
+    }
+
+    .btn-search:hover {
+        background: #0876ec;
+    }
+
+    .btn-clear {
+        min-height: 46px;
+
+        display: inline-flex;
+        align-items: center;
+
+        padding: 0 15px;
+
+        border:
+            1px solid
+            #d8e2eb;
+
+        border-radius: 9px;
+
+        background: white;
+
+        color: #65768b;
+
+        text-decoration: none;
+
+        font-size: 14px;
+    }
+
+    .btn-clear:hover {
+        background: #f7f9fb;
+
+        color: #33465c;
+    }
+
+
+    /* ====================================
+       TABELA
+    ==================================== */
+
+    .employees-table {
+        width: 100%;
+
+        margin: 0;
+
+        border-collapse: collapse;
+    }
+
+    .employees-table thead th {
+        padding:
+            12px 8px;
+
+        border-bottom:
+            1px solid
+            #dfe7ef;
+
+        color: #44566c;
+
+        font-size: 12px;
+        font-weight: 700;
+
+        white-space: nowrap;
+    }
+
+    .employees-table tbody td {
+        padding:
+            13px 8px;
+
+        border-bottom:
+            1px solid
+            #edf1f5;
+
+        color: #26384d;
+
+        font-size: 14px;
+
+        vertical-align: middle;
+    }
+
+    .employees-table tbody tr {
+        transition:
+            background .15s ease;
+    }
+
+    .employees-table tbody tr:hover {
+        background: #f8fbff;
+    }
+
+
+    /* ====================================
+       STATUS
+    ==================================== */
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+
+        padding:
+            5px 9px;
+
+        border-radius: 7px;
+
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .status-badge.active {
+        background:
+            rgba(23,145,85,.10);
+
+        color: #17834f;
+    }
+
+    .status-badge.inactive {
+        background:
+            rgba(220,53,69,.10);
+
+        color: #c93847;
+    }
+
+    .status-dot {
+        width: 6px;
+        height: 6px;
+
+        border-radius: 50%;
+
+        background: currentColor;
+    }
+
+
+    /* ====================================
+       AÇÕES
+    ==================================== */
+
+    .actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        flex-wrap: wrap;
+    }
+
+    .action-btn {
+        min-height: 34px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+
+        padding:
+            6px 10px;
+
+        border:
+            1px solid transparent;
+
+        border-radius: 8px;
+
+        text-decoration: none;
+
+        font-size: 12px;
+        font-weight: 600;
+
+        transition:
+            .18s ease;
+    }
+
+    .action-btn i {
+        font-size: 13px;
+    }
+
+
+    /* EDITAR */
+
+    .action-edit {
+        border-color:
+            #dce4ec;
+
+        background:
+            #f7f9fb;
+
+        color:
+            #43566d;
+    }
+
+    .action-edit:hover {
+        background:
+            #eef3f7;
+
+        color:
+            #24374d;
+    }
+
+
+    /* HISTÓRICO */
+
+    .action-history {
+        border-color:
+            rgba(71,104,137,.15);
+
+        background:
+            rgba(71,104,137,.08);
+
+        color:
+            #4b6680;
+    }
+
+    .action-history:hover {
+        background:
+            rgba(71,104,137,.14);
+
+        color:
+            #354f68;
+    }
+
+
+    /* BIOMETRIA */
+
+    .action-bio {
+        border-color:
+            rgba(22,132,255,.15);
+
+        background:
+            rgba(22,132,255,.09);
+
+        color:
+            #1178df;
+    }
+
+    .action-bio:hover {
+        background:
+            rgba(22,132,255,.15);
+
+        color:
+            #0867c8;
+    }
+
+
+    /* EXCLUIR */
+
+    .action-delete {
+        border-color:
+            rgba(220,53,69,.14);
+
+        background:
+            rgba(220,53,69,.08);
+
+        color:
+            #cc3947;
+    }
+
+    .action-delete:hover {
+        background:
+            rgba(220,53,69,.14);
+
+        color:
+            #b62c3a;
+    }
+
+
+    /* ====================================
+       SEM RESULTADOS
+    ==================================== */
+
+    .empty-employees {
+        padding:
+            45px 20px !important;
+
+        text-align: center;
+    }
+
+    .empty-employees i {
+        display: block;
+
+        margin-bottom: 10px;
+
+        color: #a7b4c2;
+
+        font-size: 30px;
+    }
+
+    .empty-employees strong {
+        color: #42556c;
+
+        font-size: 14px;
+    }
+
+    .empty-employees div {
+        margin-top: 5px;
+
+        color: #8795a5;
+
+        font-size: 12px;
+    }
+
+
+    /* ====================================
+       RESPONSIVO
+    ==================================== */
+
+    @media (max-width: 900px) {
+
+        .page-header {
+            flex-direction: column;
+        }
+
+        .search-form {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .employees-card {
+            overflow-x: auto;
+        }
+
+        .employees-table {
+            min-width: 850px;
+        }
+
+    }
+
+</style>
+
+
+<!-- ====================================
+     CABEÇALHO
+==================================== -->
+
+<div class="page-header">
+
+    <div>
+
+        <h2 class="page-title">
+            Funcionários
+        </h2>
+
+        <p class="page-subtitle">
+            Gerencie colaboradores, funções e dados de entrega de EPIs
+        </p>
+
+    </div>
+
+
+    <a
+        href="{% url 'novo_funcionario' %}"
+        class="btn-new"
+    >
+
+        <i class="bi bi-plus-lg"></i>
+
+        Novo Funcionário
 
     </a>
 
 </div>
 
-<div class="card card-modern">
 
-    <div class="card-body">
 
-        <form method="get" class="mb-4">
+<!-- ====================================
+     CONTEÚDO
+==================================== -->
 
-            <div class="row g-2 align-items-center">
+<section class="employees-card">
 
-                <div class="col-md-8">
+    <div class="employees-card-body">
 
-                    <input
-                        type="text"
-                        name="q"
-                        class="form-control"
-                        placeholder="Buscar por nome, setor ou função..."
-                        value="{{ busca }}"
-                    >
 
-                </div>
+        <!-- BUSCA -->
 
-                <div class="col-auto">
+        <form
+            method="get"
+            class="search-form"
+        >
 
-                    <button
-                        type="submit"
-                        class="btn btn-primary"
-                    >
-                        Buscar
-                    </button>
+            <div class="search-wrapper">
 
-                </div>
+                <i
+                    class="bi bi-search search-icon"
+                ></i>
 
-                {% if busca %}
-
-                <div class="col-auto">
-
-                    <a
-                        href="{% url 'listar_funcionarios' %}"
-                        class="btn btn-outline-secondary"
-                    >
-                        Limpar
-                    </a>
-
-                </div>
-
-                {% endif %}
+                <input
+                    type="text"
+                    name="q"
+                    class="search-input"
+                    placeholder="Buscar por nome, setor ou função..."
+                    value="{{ busca }}"
+                >
 
             </div>
 
+
+            <button
+                type="submit"
+                class="btn-search"
+            >
+
+                <i class="bi bi-search"></i>
+
+                Buscar
+
+            </button>
+
+
+            {% if busca %}
+
+                <a
+                    href="{% url 'listar_funcionarios' %}"
+                    class="btn-clear"
+                >
+
+                    Limpar
+
+                </a>
+
+            {% endif %}
+
         </form>
 
-        <table class="table table-hover align-middle">
+
+
+        <!-- TABELA -->
+
+        <table class="employees-table">
 
             <thead>
 
                 <tr>
-                    <th>Nome</th>
-                    <th>Setor</th>
-                    <th>Função</th>
-                    <th>Status</th>
-                    <th>Ações</th>
+
+                    <th>
+                        Nome
+                    </th>
+
+                    <th>
+                        Setor
+                    </th>
+
+                    <th>
+                        Função
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th>
+                        Ações
+                    </th>
+
                 </tr>
 
             </thead>
+
 
             <tbody>
 
                 {% for funcionario in funcionarios %}
 
-                <tr>
-
-                    <td>{{ funcionario.nome }}</td>
-
-                    <td>{{ funcionario.setor }}</td>
-
-                    <td>{{ funcionario.funcao }}</td>
-
-                    <td>
-
-                        {% if funcionario.ativo %}
-
-                            <span class="badge bg-success">
-                                Ativo
-                            </span>
-
-                        {% else %}
-
-                            <span class="badge bg-danger">
-                                Inativo
-                            </span>
-
-                        {% endif %}
-
-                    </td>
-
-                    <td>
-
-                        <a href="{% url 'editar_funcionario' funcionario.id %}"
-                           class="btn btn-warning btn-sm">
-
-                            Editar
-
-                        </a>
-
-                        <a href="{% url 'excluir_funcionario' funcionario.id %}"
-                           class="btn btn-danger btn-sm"
-                           onclick="return confirm('Deseja realmente excluir este funcionário?')">
-
-                            Excluir
-
-                        </a>
-
-                        <a href="{% url 'historico_funcionario' funcionario.id %}"
-                        class="btn btn-info btn-sm">
-
-                            Histórico
-
-                        </a>
-
-                        <a
-                            href="{% url 'registrar_biometria' funcionario.id %}"
-                            class="btn btn-warning btn-sm">
-
-                            Biometria
-
-                        </a>
-
-                    </td>
-
-                </tr>
-
-                {% empty %}
-
                     <tr>
 
-                        <td colspan="5" class="text-center py-4">
 
-                            {% if busca %}
+                        <td>
 
-                                Nenhum funcionário encontrado para
-                                <strong>"{{ busca }}"</strong>.
+                            <strong>
+                                {{ funcionario.nome }}
+                            </strong>
+
+                        </td>
+
+
+                        <td>
+
+                            {{ funcionario.setor }}
+
+                        </td>
+
+
+                        <td>
+
+                            {{ funcionario.funcao }}
+
+                        </td>
+
+
+                        <td>
+
+                            {% if funcionario.ativo %}
+
+                                <span
+                                    class="status-badge active"
+                                >
+
+                                    <span
+                                        class="status-dot"
+                                    ></span>
+
+                                    Ativo
+
+                                </span>
 
                             {% else %}
 
-                                Nenhum funcionário cadastrado.
+                                <span
+                                    class="status-badge inactive"
+                                >
+
+                                    <span
+                                        class="status-dot"
+                                    ></span>
+
+                                    Inativo
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            <div class="actions">
+
+
+                                <a
+                                    href="{% url 'editar_funcionario' funcionario.id %}"
+                                    class="action-btn action-edit"
+                                    title="Editar funcionário"
+                                >
+
+                                    <i
+                                        class="bi bi-pencil"
+                                    ></i>
+
+                                    Editar
+
+                                </a>
+
+
+
+                                <a
+                                    href="{% url 'historico_funcionario' funcionario.id %}"
+                                    class="action-btn action-history"
+                                    title="Histórico de entregas"
+                                >
+
+                                    <i
+                                        class="bi bi-clock-history"
+                                    ></i>
+
+                                    Histórico
+
+                                </a>
+
+
+
+                                <a
+                                    href="{% url 'registrar_biometria' funcionario.id %}"
+                                    class="action-btn action-bio"
+                                    title="Biometria"
+                                >
+
+                                    <i
+                                        class="bi bi-fingerprint"
+                                    ></i>
+
+                                    Biometria
+
+                                </a>
+
+
+
+                                <a
+                                    href="{% url 'excluir_funcionario' funcionario.id %}"
+                                    class="action-btn action-delete"
+                                    title="Excluir funcionário"
+
+                                    onclick="
+                                        return confirm(
+                                            'Deseja realmente excluir este funcionário?'
+                                        )
+                                    "
+                                >
+
+                                    <i
+                                        class="bi bi-trash3"
+                                    ></i>
+
+                                    Excluir
+
+                                </a>
+
+
+                            </div>
+
+                        </td>
+
+
+                    </tr>
+
+
+                {% empty %}
+
+
+                    <tr>
+
+                        <td
+                            colspan="5"
+                            class="empty-employees"
+                        >
+
+                            <i
+                                class="bi bi-people"
+                            ></i>
+
+
+                            {% if busca %}
+
+                                <strong>
+                                    Nenhum funcionário encontrado
+                                </strong>
+
+                                <div>
+
+                                    Não encontramos resultados para
+                                    "{{ busca }}".
+
+                                </div>
+
+                            {% else %}
+
+                                <strong>
+                                    Nenhum funcionário cadastrado
+                                </strong>
+
+                                <div>
+
+                                    Cadastre o primeiro funcionário
+                                    para começar.
+
+                                </div>
 
                             {% endif %}
 
                         </td>
 
                     </tr>
+
 
                 {% endfor %}
 
@@ -174,6 +839,7 @@
 
     </div>
 
-</div>
+</section>
+
 
 {% endblock %}

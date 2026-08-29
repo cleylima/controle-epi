@@ -2,46 +2,410 @@
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<style>
 
-    <h2>
-        Histórico de Movimentações
-    </h2>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
 
-    <a href="{% url 'nova_movimentacao' %}"
-       class="btn btn-primary">
+    .page-title {
+        margin: 0;
+        font-size: 31px;
+        font-weight: 700;
+    }
 
-        + Nova Movimentação
+    .page-subtitle {
+        margin: 5px 0 0;
+        color: #7a899b;
+        font-size: 14px;
+    }
 
-    </a>
+    .page-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
 
-     <a
-        href="{% url 'exportar_movimentacoes_excel' %}"
-        class="btn btn-success">
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
 
-        📊 Exportar Excel
+        padding: 10px 15px;
 
-    </a>
+        border-radius: 9px;
+
+        text-decoration: none;
+
+        font-size: 14px;
+        font-weight: 600;
+
+        transition: .18s ease;
+    }
+
+    .btn-new {
+        background: #1684ff;
+        border: 1px solid #1684ff;
+        color: white;
+
+        box-shadow:
+            0 7px 18px
+            rgba(22,132,255,.17);
+    }
+
+    .btn-new:hover {
+        background: #0876ec;
+        border-color: #0876ec;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .btn-export {
+        border: 1px solid rgba(23,145,85,.17);
+        background: rgba(23,145,85,.09);
+        color: #17834f;
+    }
+
+    .btn-export:hover {
+        background: rgba(23,145,85,.15);
+        color: #106f41;
+    }
+
+
+    /* ==========================
+       FILTROS
+    ========================== */
+
+    .filters-card {
+        margin-bottom: 20px;
+
+        border:
+            1px solid
+            rgba(207,220,233,.65);
+
+        border-radius: 16px;
+
+        background: white;
+
+        box-shadow:
+            0 8px 24px
+            rgba(18,46,72,.055);
+    }
+
+    .filters-body {
+        padding: 20px;
+    }
+
+    .filters-grid {
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1fr)
+            auto;
+
+        gap: 18px;
+
+        align-items: end;
+    }
+
+    .filter-group label {
+        display: block;
+
+        margin-bottom: 7px;
+
+        color: #415269;
+
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .filter-group select {
+        width: 100%;
+        min-height: 46px;
+
+        padding: 10px 13px;
+
+        border:
+            1px solid #d8e2eb;
+
+        border-radius: 9px;
+
+        background: #ffffff;
+
+        color: #26384d;
+
+        font-size: 14px;
+
+        outline: none;
+    }
+
+    .filter-group select:focus {
+        border-color: #1684ff;
+
+        box-shadow:
+            0 0 0
+            3px
+            rgba(22,132,255,.10);
+    }
+
+    .btn-filter {
+        min-height: 46px;
+
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+
+        padding: 0 17px;
+
+        border: 0;
+        border-radius: 9px;
+
+        background: #1684ff;
+
+        color: white;
+
+        font-size: 14px;
+        font-weight: 600;
+
+        cursor: pointer;
+    }
+
+    .btn-filter:hover {
+        background: #0876ec;
+    }
+
+
+    /* ==========================
+       TABELA
+    ========================== */
+
+    .history-card {
+        border:
+            1px solid
+            rgba(207,220,233,.65);
+
+        border-radius: 16px;
+
+        background: white;
+
+        box-shadow:
+            0 8px 24px
+            rgba(18,46,72,.055);
+    }
+
+    .history-card-body {
+        padding: 20px;
+    }
+
+    .history-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+    }
+
+    .history-table thead th {
+        padding: 12px 8px;
+
+        border-bottom:
+            1px solid #dfe7ef;
+
+        color: #44566c;
+
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .history-table tbody td {
+        padding: 14px 8px;
+
+        border-bottom:
+            1px solid #edf1f5;
+
+        color: #26384d;
+
+        font-size: 14px;
+
+        vertical-align: middle;
+    }
+
+    .history-table tbody tr:hover {
+        background: #f8fbff;
+    }
+
+    .movement-type {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+
+        padding: 5px 9px;
+
+        border-radius: 7px;
+
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .movement-type::before {
+        content: "";
+
+        width: 6px;
+        height: 6px;
+
+        border-radius: 50%;
+
+        background: currentColor;
+    }
+
+    .movement-entry {
+        background:
+            rgba(23,145,85,.10);
+
+        color: #17834f;
+    }
+
+    .movement-exit {
+        background:
+            rgba(220,53,69,.10);
+
+        color: #c93847;
+    }
+
+    .movement-adjust {
+        background:
+            rgba(245,159,0,.12);
+
+        color: #b87400;
+    }
+
+    .quantity {
+        font-weight: 700;
+        color: #203247;
+    }
+
+    .user-name {
+        color: #65768b;
+        font-weight: 600;
+    }
+
+    .empty-row {
+        padding: 45px 20px !important;
+        text-align: center;
+    }
+
+    .empty-row i {
+        display: block;
+        margin-bottom: 10px;
+
+        color: #a7b4c2;
+        font-size: 30px;
+    }
+
+    .empty-row strong {
+        color: #42556c;
+        font-size: 14px;
+    }
+
+    .empty-row div {
+        margin-top: 5px;
+
+        color: #8795a5;
+        font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+
+        .page-header {
+            flex-direction: column;
+        }
+
+        .filters-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .page-actions {
+            width: 100%;
+        }
+
+        .history-card {
+            overflow-x: auto;
+        }
+
+        .history-table {
+            min-width: 800px;
+        }
+
+    }
+
+</style>
+
+
+<div class="page-header">
+
+    <div>
+
+        <h2 class="page-title">
+            Histórico de Movimentações
+        </h2>
+
+        <p class="page-subtitle">
+            Consulte entradas, saídas e ajustes realizados no estoque de EPIs
+        </p>
+
+    </div>
+
+    <div class="page-actions">
+
+        <a
+            href="{% url 'nova_movimentacao' %}"
+            class="btn-action btn-new"
+        >
+
+            <i class="bi bi-plus-lg"></i>
+
+            Nova Movimentação
+
+        </a>
+
+        <a
+            href="{% url 'exportar_movimentacoes_excel' %}"
+            class="btn-action btn-export"
+        >
+
+            <i class="bi bi-file-earmark-excel"></i>
+
+            Exportar Excel
+
+        </a>
+
+    </div>
 
 </div>
 
-<div class="card card-modern mb-4">
 
-    <div class="card-body">
+<section class="filters-card">
+
+    <div class="filters-body">
 
         <form method="get">
 
-            <div class="row">
+            <div class="filters-grid">
 
-                <div class="col-md-4">
+                <div class="filter-group">
 
-                    <label class="form-label">
+                    <label for="filtroEpi">
                         EPI
                     </label>
 
                     <select
+                        id="filtroEpi"
                         name="epi"
-                        class="form-select">
+                    >
 
                         <option value="">
                             Todos
@@ -49,14 +413,14 @@
 
                         {% for epi in epis %}
 
-                        <option
-                            value="{{ epi.id }}"
-                            {% if request.GET.epi == epi.id|stringformat:"s" %}
-                                selected
-                            {% endif %}
-                        >
-                            {{ epi.nome }}
-                        </option>
+                            <option
+                                value="{{ epi.id }}"
+                                {% if request.GET.epi == epi.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ epi.nome }}
+                            </option>
 
                         {% endfor %}
 
@@ -64,29 +428,46 @@
 
                 </div>
 
-                <div class="col-md-4">
 
-                    <label class="form-label">
+                <div class="filter-group">
+
+                    <label for="filtroTipo">
                         Tipo
                     </label>
 
                     <select
+                        id="filtroTipo"
                         name="tipo"
-                        class="form-select">
+                    >
 
                         <option value="">
                             Todos
                         </option>
 
-                        <option value="entrada">
+                        <option
+                            value="entrada"
+                            {% if request.GET.tipo == 'entrada' %}
+                                selected
+                            {% endif %}
+                        >
                             Entrada
                         </option>
 
-                        <option value="saida">
+                        <option
+                            value="saida"
+                            {% if request.GET.tipo == 'saida' %}
+                                selected
+                            {% endif %}
+                        >
                             Saída
                         </option>
 
-                        <option value="ajuste">
+                        <option
+                            value="ajuste"
+                            {% if request.GET.tipo == 'ajuste' %}
+                                selected
+                            {% endif %}
+                        >
                             Ajuste
                         </option>
 
@@ -94,16 +475,17 @@
 
                 </div>
 
-                <div class="col-md-4 d-flex align-items-end">
 
-                    <button
-                        class="btn btn-primary">
+                <button
+                    type="submit"
+                    class="btn-filter"
+                >
 
-                        Filtrar
+                    <i class="bi bi-funnel"></i>
 
-                    </button>
+                    Filtrar
 
-                </div>
+                </button>
 
             </div>
 
@@ -111,13 +493,14 @@
 
     </div>
 
-</div>
+</section>
 
-<div class="card card-modern">
 
-    <div class="card-body">
+<section class="history-card">
 
-        <table class="table table-hover">
+    <div class="history-card-body">
+
+        <table class="history-table">
 
             <thead>
 
@@ -135,62 +518,82 @@
 
                 {% for mov in movimentacoes %}
 
-                <tr>
+                    <tr>
 
-                    <td>
-                        {{ mov.data_movimento|date:"d/m/Y H:i" }}
-                    </td>
+                        <td>
+                            {{ mov.data_movimento|date:"d/m/Y H:i" }}
+                        </td>
 
-                    <td>
-                        {{ mov.epi.nome }}
-                    </td>
+                        <td>
+                            <strong>
+                                {{ mov.epi.nome }}
+                            </strong>
+                        </td>
 
-                    <td>
+                        <td>
 
-                        {% if mov.tipo == 'entrada' %}
+                            {% if mov.tipo == 'entrada' %}
 
-                            <span class="badge bg-success">
-                                Entrada
+                                <span class="movement-type movement-entry">
+                                    Entrada
+                                </span>
+
+                            {% elif mov.tipo == 'saida' %}
+
+                                <span class="movement-type movement-exit">
+                                    Saída
+                                </span>
+
+                            {% else %}
+
+                                <span class="movement-type movement-adjust">
+                                    Ajuste
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <span class="quantity">
+                                {{ mov.quantidade }}
                             </span>
 
-                        {% elif mov.tipo == 'saida' %}
+                        </td>
 
-                            <span class="badge bg-danger">
-                                Saída
+                        <td>
+
+                            <span class="user-name">
+                                {{ mov.usuario }}
                             </span>
 
-                        {% else %}
+                        </td>
 
-                            <span class="badge bg-warning text-dark">
-                                Ajuste
-                            </span>
-
-                        {% endif %}
-
-                    </td>
-
-                    <td>
-                        {{ mov.quantidade }}
-                    </td>
-
-                    <td>
-                        {{ mov.usuario }}
-                    </td>
-
-                </tr>
+                    </tr>
 
                 {% empty %}
 
-                <tr>
+                    <tr>
 
-                    <td colspan="5"
-                        class="text-center">
+                        <td
+                            colspan="5"
+                            class="empty-row"
+                        >
 
-                        Nenhuma movimentação encontrada.
+                            <i class="bi bi-clock-history"></i>
 
-                    </td>
+                            <strong>
+                                Nenhuma movimentação encontrada
+                            </strong>
 
-                </tr>
+                            <div>
+                                Ajuste os filtros ou registre uma nova movimentação.
+                            </div>
+
+                        </td>
+
+                    </tr>
 
                 {% endfor %}
 
@@ -200,6 +603,6 @@
 
     </div>
 
-</div>
+</section>
 
 {% endblock %}

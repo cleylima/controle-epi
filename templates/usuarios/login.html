@@ -8,10 +8,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Controle EPI | EcoCristal</title>
+    <title>Nexora | Gestão de EPIs</title>
 
     <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
         rel="stylesheet"
     >
 
@@ -24,258 +24,572 @@
         html,
         body {
             width: 100%;
-            min-height: 100%;
+            height: 100%;
             margin: 0;
         }
 
         body {
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 40px;
-            font-family: "Segoe UI", sans-serif;
+            overflow: hidden;
+
+            font-family:
+                "Segoe UI",
+                Arial,
+                sans-serif;
 
             background:
                 linear-gradient(
                     90deg,
-                    rgba(3, 15, 35, 0.30) 0%,
-                    rgba(3, 15, 35, 0.42) 45%,
-                    rgba(3, 15, 35, 0.70) 100%
+                    rgba(2, 10, 20, 0.22) 0%,
+                    rgba(2, 10, 20, 0.10) 48%,
+                    rgba(2, 10, 20, 0.42) 100%
                 ),
-                url("{% static 'img/login-background.png' %}");
+                url("{% static 'img/login-nexora.png' %}");
 
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
         }
 
-        .login-container {
+
+        /* ===============================
+           ESTRUTURA
+        =============================== */
+
+        .login-page {
             width: 100%;
-            max-width: 400px;
+            min-height: 100vh;
 
             display: flex;
-            justify-content: center;
+            align-items: center;
+            justify-content: space-between;
 
-            margin-left: 10px;
+            padding:
+                clamp(28px, 4vw, 70px)
+                clamp(28px, 5vw, 90px);
+        }
 
-            animation: entrada 0.7s ease;
+
+        /* ===============================
+           LADO ESQUERDO
+        =============================== */
+
+        .hero {
+            width: 55%;
+            height: calc(100vh - 100px);
+
+            position: relative;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+
+            color: white;
+        }
+
+
+        .nexora-logo {
+            margin-top: 10px;
+        }
+
+        .nexora-nome {
+            margin: 0;
+
+            color: #ffffff;
+
+            font-size: clamp(54px, 6vw, 92px);
+            line-height: 0.95;
+
+            font-weight: 700;
+            letter-spacing: 8px;
+        }
+
+        .nexora-nome .x {
+            color: #1684ff;
+        }
+
+        .nexora-subtitulo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+
+            margin-top: 18px;
+
+            color: rgba(255,255,255,.95);
+
+            font-size: clamp(15px, 1.4vw, 22px);
+            font-weight: 300;
+
+            letter-spacing: 8px;
+            text-transform: uppercase;
+        }
+
+        .nexora-subtitulo::before,
+        .nexora-subtitulo::after {
+            content: "";
+
+            width: 28px;
+            height: 1px;
+
+            background: #1684ff;
+        }
+
+
+        /* ===============================
+           TEXTO COMERCIAL
+        =============================== */
+
+        .hero-texto {
+            position: absolute;
+
+            top: 28%;
+            left: 0;
+
+            max-width: 520px;
+
+            margin: 0;
+
+            color: white;
+
+            font-size: clamp(25px, 2.4vw, 40px);
+            line-height: 1.35;
+
+            font-weight: 300;
+
+            text-shadow:
+                0 3px 18px rgba(0,0,0,.45);
+        }
+
+        .hero-texto strong {
+            color: #1684ff;
+            font-weight: 700;
+        }
+
+
+        /* ===============================
+           BENEFÍCIOS
+        =============================== */
+
+        .beneficios {
+            display: flex;
+            align-items: center;
+
+            margin-bottom: 12px;
+        }
+
+        .beneficio {
+            min-width: 125px;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            padding: 0 24px;
+
+            color: white;
+        }
+
+        .beneficio:first-child {
+            padding-left: 0;
+        }
+
+        .beneficio + .beneficio {
+            border-left:
+                1px solid
+                rgba(255,255,255,.35);
+        }
+
+        .beneficio i {
+            margin-bottom: 10px;
+
+            color: #1684ff;
+
+            font-size: 38px;
+        }
+
+        .beneficio span {
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+
+        /* ===============================
+           LOGIN
+        =============================== */
+
+        .login-wrapper {
+            width: 40%;
+
+            display: flex;
+            justify-content: flex-end;
         }
 
         .login-card {
-            width: 100%;
-            padding: 34px;
-            border: 1px solid rgba(255, 255, 255, 0.55);
-            border-radius: 24px;
+            width: min(100%, 485px);
 
-            background: rgba(255, 255, 255, 0.94);
+            padding:
+                clamp(34px, 4vh, 52px)
+                clamp(30px, 3.5vw, 48px);
 
-            box-shadow:
-                0 25px 60px rgba(0, 0, 0, 0.35);
+            border:
+                1px solid
+                rgba(139, 188, 232, .35);
 
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-
-            transform: translateY(-10px);
-        }
-
-        .marca {
-            text-align: center;
-            margin-bottom: 24px;
-        }
-
-        .logo {
-            width: 72px;
-            height: 72px;
-            margin: 0 auto 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            border-radius: 20px;
+            border-radius: 22px;
 
             background:
                 linear-gradient(
-                    135deg,
-                    #007d53,
-                    #087ab4
+                    145deg,
+                    rgba(21, 49, 76, .87),
+                    rgba(8, 22, 37, .91)
                 );
 
-            color: white;
-            font-size: 38px;
-
             box-shadow:
-                0 12px 28px rgba(0, 125, 83, 0.28);
+                0 30px 80px rgba(0,0,0,.45),
+                inset 0 1px 0 rgba(255,255,255,.06);
+
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+
+            animation:
+                aparecer
+                .65s ease-out;
         }
 
-        .titulo {
+
+        /* ===============================
+           CABEÇALHO LOGIN
+        =============================== */
+
+        .login-header {
+            text-align: center;
+        }
+
+        .shield {
+            margin-bottom: 22px;
+
+            color: #1684ff;
+
+            font-size: 82px;
+
+            filter:
+                drop-shadow(
+                    0 8px 18px rgba(22,132,255,.25)
+                );
+        }
+
+        .login-title {
             margin: 0;
-            color: #102239;
-            font-size: 30px;
-            font-weight: 750;
-            letter-spacing: -0.5px;
+
+            color: white;
+
+            font-size: clamp(27px, 2.2vw, 38px);
+            font-weight: 400;
         }
 
-        .subtitulo {
-            margin-top: 7px;
-            margin-bottom: 0;
-            color: #667085;
-            font-size: 15px;
+        .login-title strong {
+            color: #1684ff;
+            font-weight: 500;
         }
 
-        .empresa {
-            margin-top: 5px;
-            color: #007d53;
-            font-size: 14px;
-            font-weight: 700;
+        .login-subtitle {
+            max-width: 350px;
+
+            margin:
+                20px auto
+                38px;
+
+            color:
+                rgba(255,255,255,.88);
+
+            font-size: 17px;
+            line-height: 1.5;
         }
 
-        .form-label {
-            margin-bottom: 7px;
-            color: #344054;
-            font-size: 14px;
-            font-weight: 650;
+
+        /* ===============================
+           FORMULÁRIO
+        =============================== */
+
+        .campo {
+            position: relative;
+
+            margin-bottom: 18px;
+        }
+
+        .campo-icon {
+            position: absolute;
+
+            left: 18px;
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            color: #aebed0;
+
+            font-size: 24px;
+
+            pointer-events: none;
         }
 
         .form-control {
-            min-height: 50px;
-            padding: 12px 15px;
+            width: 100%;
+            height: 64px;
 
-            border: 1px solid #d0d5dd;
+            padding:
+                0 52px
+                0 58px;
+
+            border:
+                1px solid
+                rgba(165, 199, 229, .46);
+
             border-radius: 12px;
 
-            font-size: 15px;
+            outline: none;
 
-            background-color: rgba(255, 255, 255, 0.92);
+            background:
+                rgba(3, 16, 29, .25);
+
+            color: white;
+
+            font-size: 17px;
 
             transition:
-                border-color 0.2s ease,
-                box-shadow 0.2s ease;
-        }
-
-        .form-control:focus {
-            border-color: #07875d;
-
-            box-shadow:
-                0 0 0 4px rgba(7, 135, 93, 0.14);
+                border-color .2s,
+                box-shadow .2s,
+                background .2s;
         }
 
         .form-control::placeholder {
-            color: #98a2b3;
+            color:
+                rgba(214, 225, 235, .58);
         }
+
+        .form-control:focus {
+            border-color: #1684ff;
+
+            background:
+                rgba(3, 16, 29, .40);
+
+            box-shadow:
+                0 0 0
+                4px
+                rgba(22,132,255,.11);
+        }
+
+
+        /* ===============================
+           MOSTRAR SENHA
+        =============================== */
+
+        .password-toggle {
+            position: absolute;
+
+            top: 50%;
+            right: 18px;
+
+            transform: translateY(-50%);
+
+            padding: 0;
+
+            border: 0;
+            outline: 0;
+
+            background: transparent;
+
+            color: #aebed0;
+
+            font-size: 22px;
+
+            cursor: pointer;
+        }
+
+        .password-toggle:hover {
+            color: white;
+        }
+
+
+        /* ===============================
+           BOTÃO
+        =============================== */
 
         .btn-login {
             width: 100%;
-            min-height: 50px;
-            margin-top: 6px;
+            height: 64px;
+
+            margin-top: 18px;
 
             border: none;
-            border-radius: 12px;
+            border-radius: 11px;
+
+            cursor: pointer;
 
             background:
                 linear-gradient(
-                    135deg,
-                    #007d53,
-                    #087ab4
+                    90deg,
+                    #1976e9,
+                    #258cf5
                 );
 
             color: white;
-            font-size: 16px;
-            font-weight: 700;
+
+            font-size: 18px;
+            font-weight: 500;
 
             box-shadow:
-                0 10px 24px rgba(0, 125, 83, 0.25);
+                0 14px 34px
+                rgba(22,132,255,.24);
 
             transition:
-                transform 0.2s ease,
-                box-shadow 0.2s ease,
-                filter 0.2s ease;
+                transform .2s,
+                filter .2s,
+                box-shadow .2s;
         }
 
         .btn-login:hover {
-            color: white;
-            transform: translateY(-2px);
-            filter: brightness(1.04);
+            transform:
+                translateY(-2px);
+
+            filter:
+                brightness(1.07);
 
             box-shadow:
-                0 14px 28px rgba(0, 125, 83, 0.32);
+                0 18px 38px
+                rgba(22,132,255,.32);
         }
 
         .btn-login:active {
-            transform: translateY(0);
+            transform:
+                translateY(0);
         }
 
-        .alert {
-            border: none;
-            border-radius: 12px;
+
+        /* ===============================
+           ERROS
+        =============================== */
+
+        .login-error {
+            margin-bottom: 18px;
+            padding: 12px 14px;
+
+            border:
+                1px solid
+                rgba(255, 91, 91, .4);
+
+            border-radius: 9px;
+
+            background:
+                rgba(171, 30, 30, .20);
+
+            color: #ffd4d4;
+
+            text-align: center;
             font-size: 14px;
         }
 
-        .rodape {
-            margin-top: 24px;
-            padding-top: 18px;
 
-            border-top: 1px solid #eaecf0;
+        /* ===============================
+           RODAPÉ
+        =============================== */
 
-            color: #98a2b3;
+        .login-footer {
+            margin-top: 28px;
+
+            color:
+                rgba(255,255,255,.42);
+
             text-align: center;
+
             font-size: 12px;
         }
 
-        @keyframes entrada {
+
+        /* ===============================
+           ANIMAÇÃO
+        =============================== */
+
+        @keyframes aparecer {
 
             from {
                 opacity: 0;
-                transform: translateY(18px);
+                transform:
+                    translateY(18px);
             }
 
             to {
                 opacity: 1;
-                transform: translateY(0);
+                transform:
+                    translateY(0);
             }
 
         }
 
-        @media (max-width: 992px) {
 
-            body {
+        /* ===============================
+           RESPONSIVO
+        =============================== */
+
+        @media (max-width: 1100px) {
+
+            .login-page {
                 justify-content: center;
-                padding: 30px;
-                background-position: center;
             }
 
-        }
+            .hero {
+                display: none;
+            }
 
-        @media (max-width: 576px) {
-
-            body {
-                padding: 20px;
-                align-items: center;
-
-                background:
-                    linear-gradient(
-                        rgba(3, 15, 35, 0.62),
-                        rgba(3, 15, 35, 0.72)
-                    ),
-                    url("{% static 'img/login-background.png' %}");
-
-                background-size: cover;
-                background-position: center;
+            .login-wrapper {
+                width: 100%;
+                justify-content: center;
             }
 
             .login-card {
-                padding: 28px 22px;
-                border-radius: 20px;
+                max-width: 470px;
             }
 
-            .titulo {
-                font-size: 26px;
+        }
+
+
+        @media (max-width: 600px) {
+
+            body {
+                overflow: auto;
+
+                background-position:
+                    40% center;
             }
 
-            .logo {
-                width: 64px;
-                height: 64px;
-                font-size: 34px;
+            .login-page {
+                min-height: 100vh;
+
+                padding: 20px;
+            }
+
+            .login-card {
+                padding: 32px 22px;
+
+                border-radius: 18px;
+            }
+
+            .shield {
+                font-size: 65px;
+            }
+
+            .login-title {
+                font-size: 28px;
+            }
+
+            .login-subtitle {
+                margin-bottom: 28px;
+
+                font-size: 15px;
+            }
+
+            .form-control,
+            .btn-login {
+                height: 56px;
             }
 
         }
@@ -284,103 +598,283 @@
 
 </head>
 
+
 <body>
 
-    <main class="login-container">
+    <main class="login-page">
 
-        <section class="login-card">
 
-            <div class="marca">
+        <!-- ==================================
+             LADO ESQUERDO
+        =================================== -->
 
-                <div class="logo">
-                    🦺
-                </div>
+        <section class="hero">
 
-                <h1 class="titulo">
-                    Controle de EPI
+            <div class="nexora-logo">
+
+                <h1 class="nexora-nome">
+
+                    NE<span class="x">X</span>ORA
+
                 </h1>
 
-                <p class="subtitulo">
-                    Sistema de Gestão de Equipamentos
-                </p>
+                <div class="nexora-subtitulo">
 
-                <div class="empresa">
-                    EcoCristal
+                    GESTÃO INTELIGENTE
+
                 </div>
 
             </div>
 
-            <form method="post" autocomplete="off">
 
-                {% csrf_token %}
+            <p class="hero-texto">
 
-                {% if form.errors %}
+                Soluções inteligentes para
+                <strong>gestão de EPIs</strong>
+                e segurança no trabalho.
 
-                    <div class="alert alert-danger" role="alert">
-                        Usuário ou senha inválidos.
+            </p>
+
+
+            <div class="beneficios">
+
+                <div class="beneficio">
+
+                    <i class="bi bi-shield-check"></i>
+
+                    <span>
+                        Segurança
+                    </span>
+
+                </div>
+
+
+                <div class="beneficio">
+
+                    <i class="bi bi-people"></i>
+
+                    <span>
+                        Controle
+                    </span>
+
+                </div>
+
+
+                <div class="beneficio">
+
+                    <i class="bi bi-graph-up-arrow"></i>
+
+                    <span>
+                        Eficiência
+                    </span>
+
+                </div>
+
+
+                <div class="beneficio">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    <span>
+                        Conformidade
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ==================================
+             LOGIN
+        =================================== -->
+
+        <section class="login-wrapper">
+
+            <div class="login-card">
+
+
+                <header class="login-header">
+
+                    <div class="shield">
+
+                        <i class="bi bi-shield-check"></i>
+
                     </div>
 
-                {% endif %}
 
-                <div class="mb-3">
+                    <h2 class="login-title">
 
-                    <label
-                        for="id_username"
-                        class="form-label"
+                        Bem-vindo ao
+                        <strong>Nexora</strong>
+
+                    </h2>
+
+
+                    <p class="login-subtitle">
+
+                        Sistema de Gestão de EPIs
+                        e Segurança do Trabalho
+
+                    </p>
+
+                </header>
+
+
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+
+                    {% if form.errors %}
+
+                        <div class="login-error">
+
+                            <i class="bi bi-exclamation-circle"></i>
+
+                            Usuário ou senha inválidos.
+
+                        </div>
+
+                    {% endif %}
+
+
+
+                    <!-- USUÁRIO -->
+
+                    <div class="campo">
+
+                        <i
+                            class="bi bi-person campo-icon"
+                        ></i>
+
+                        <input
+                            type="text"
+                            id="id_username"
+                            name="username"
+                            class="form-control"
+                            placeholder="Usuário"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        >
+
+                    </div>
+
+
+
+                    <!-- SENHA -->
+
+                    <div class="campo">
+
+                        <i
+                            class="bi bi-lock campo-icon"
+                        ></i>
+
+                        <input
+                            type="password"
+                            id="id_password"
+                            name="password"
+                            class="form-control"
+                            placeholder="Senha"
+                            autocomplete="current-password"
+                            required
+                        >
+
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="togglePassword"
+                            aria-label="Mostrar senha"
+                        >
+
+                            <i
+                                class="bi bi-eye-slash"
+                                id="iconeSenha"
+                            ></i>
+
+                        </button>
+
+                    </div>
+
+
+
+                    <button
+                        type="submit"
+                        class="btn-login"
                     >
-                        Usuário
-                    </label>
 
-                    <input
-                        type="text"
-                        id="id_username"
-                        name="username"
-                        class="form-control"
-                        placeholder="Digite seu usuário"
-                        autocomplete="username"
-                        required
-                        autofocus
-                    >
+                        Entrar
+
+                    </button>
+
+                </form>
+
+
+                <div class="login-footer">
+
+                    Nexora • Gestão Inteligente
 
                 </div>
 
-                <div class="mb-3">
-
-                    <label
-                        for="id_password"
-                        class="form-label"
-                    >
-                        Senha
-                    </label>
-
-                    <input
-                        type="password"
-                        id="id_password"
-                        name="password"
-                        class="form-control"
-                        placeholder="Digite sua senha"
-                        autocomplete="current-password"
-                        required
-                    >
-
-                </div>
-
-                <button
-                    type="submit"
-                    class="btn btn-login"
-                >
-                    Entrar no sistema
-                </button>
-
-            </form>
-
-            <div class="rodape">
-                EcoCristal • Controle de EPI v1.0
             </div>
 
         </section>
 
     </main>
+
+
+
+    <script>
+
+        const password =
+            document.getElementById(
+                "id_password"
+            );
+
+        const toggle =
+            document.getElementById(
+                "togglePassword"
+            );
+
+        const icon =
+            document.getElementById(
+                "iconeSenha"
+            );
+
+
+        toggle.addEventListener(
+            "click",
+            function () {
+
+                const mostrando =
+                    password.type === "text";
+
+
+                password.type =
+                    mostrando
+                        ? "password"
+                        : "text";
+
+
+                icon.classList.toggle(
+                    "bi-eye",
+                    mostrando
+                );
+
+                icon.classList.toggle(
+                    "bi-eye-slash",
+                    !mostrando
+                );
+
+            }
+        );
+
+    </script>
 
 </body>
 

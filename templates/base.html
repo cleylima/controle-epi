@@ -2,165 +2,913 @@
 <html lang="pt-br">
 
 <head>
-    <meta charset="UTF-8">
-    <title>Controle EPI</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-      rel="stylesheet">
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Nexora | Gestão de EPIs</title>
+
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        rel="stylesheet"
+    >
+
 
     <style>
-        body{
-            background:#f5f7fb;
+
+        :root {
+
+            --nexora-bg:
+                #f3f6fa;
+
+            --nexora-sidebar:
+                #0b1e31;
+
+            --nexora-sidebar-light:
+                #112b45;
+
+            --nexora-primary:
+                #1684ff;
+
+            --nexora-primary-hover:
+                #0876ec;
+
+            --nexora-text:
+                #142236;
+
+            --nexora-muted:
+                #748399;
+
+            --nexora-border:
+                #dfe7ef;
+
+            --nexora-card:
+                #ffffff;
+
         }
 
-        .sidebar{
-            width:250px;
-            height:100vh;
-            position:fixed;
-            left:0;
-            top:0;
-            background:#ffffff;
-            border-right:1px solid #e5e7eb;
-            padding-top:20px;
+
+        * {
+            box-sizing: border-box;
         }
 
-        .sidebar h4{
-            text-align:center;
-            margin-bottom:30px;
-            font-weight:700;
+
+        html,
+        body {
+
+            min-height: 100%;
+
+            margin: 0;
+
         }
 
-        .sidebar a{
-            display:block;
-            padding:12px 20px;
-            text-decoration:none;
-            color:#374151;
-            transition:0.2s;
+
+        body {
+
+            background:
+                var(--nexora-bg);
+
+            color:
+                var(--nexora-text);
+
+            font-family:
+                "Segoe UI",
+                Arial,
+                sans-serif;
+
         }
 
-        .sidebar a:hover{
-            background:#f3f4f6;
-            color:#2563eb;
+
+        /* =========================================
+           SIDEBAR
+        ========================================== */
+
+        .sidebar {
+
+            width: 260px;
+            height: 100vh;
+
+            position: fixed;
+
+            left: 0;
+            top: 0;
+
+            z-index: 1000;
+
+            display: flex;
+            flex-direction: column;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    #0d2439 0%,
+                    #081827 100%
+                );
+
+            border-right:
+                1px solid
+                rgba(255,255,255,.05);
+
+            box-shadow:
+                8px 0 32px
+                rgba(14, 31, 49, .08);
+
         }
 
-        .sidebar a.active{
-            background:#2563eb;
-            color:white;
-            border-radius:8px;
-            margin:5px 10px;
+
+        /* =========================================
+           MARCA
+        ========================================== */
+
+        .sidebar-brand {
+
+            padding:
+                30px 25px
+                24px;
+
         }
 
-        .sidebar a.active:hover{
-            color:white;
+
+        .brand-name {
+
+            margin: 0;
+
+            color: white;
+
+            font-size: 27px;
+            font-weight: 700;
+
+            letter-spacing: 3px;
+
         }
 
-        .main-content{
-            margin-left:250px;
-            padding:30px;
+
+        .brand-name .x {
+
+            color:
+                var(--nexora-primary);
+
         }
 
-        .card-modern{
-            border:none;
-            border-radius:15px;
-            box-shadow:0 2px 10px rgba(0,0,0,0.08);
+
+        .brand-subtitle {
+
+            margin-top: 5px;
+
+            color:
+                rgba(255,255,255,.50);
+
+            font-size: 9px;
+            font-weight: 500;
+
+            letter-spacing: 3px;
+
+            text-transform: uppercase;
+
         }
+
+
+        /* =========================================
+           USUÁRIO
+        ========================================== */
+
+        .sidebar-user {
+
+            margin:
+                0 16px
+                24px;
+
+            padding:
+                15px;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            border:
+                1px solid
+                rgba(255,255,255,.08);
+
+            border-radius: 13px;
+
+            background:
+                rgba(255,255,255,.035);
+
+        }
+
+
+        .sidebar-user-icon {
+
+            width: 38px;
+            height: 38px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            border-radius: 10px;
+
+            background:
+                rgba(22,132,255,.15);
+
+            color:
+                var(--nexora-primary);
+
+            font-size: 18px;
+
+        }
+
+
+        .sidebar-user small {
+
+            display: block;
+
+            margin-bottom: 2px;
+
+            color:
+                rgba(255,255,255,.48);
+
+            font-size: 11px;
+
+        }
+
+
+        .sidebar-user strong {
+
+            color:
+                #ffffff;
+
+            font-size: 14px;
+            font-weight: 600;
+
+        }
+
+
+        /* =========================================
+           MENU
+        ========================================== */
+
+        .sidebar-menu {
+
+            flex: 1;
+
+            padding:
+                0 12px;
+
+        }
+
+
+        .sidebar-menu a {
+
+            min-height: 48px;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            margin-bottom: 5px;
+
+            padding:
+                11px 14px;
+
+            border-radius: 10px;
+
+            color:
+                rgba(238,245,252,.73);
+
+            text-decoration: none;
+
+            font-size: 15px;
+            font-weight: 400;
+
+            transition:
+                background .18s ease,
+                color .18s ease,
+                transform .18s ease;
+
+        }
+
+
+        .sidebar-menu a i {
+
+            width: 20px;
+
+            color:
+                rgba(196,214,231,.76);
+
+            text-align: center;
+
+            font-size: 17px;
+
+            transition:
+                color .18s ease;
+
+        }
+
+
+        .sidebar-menu a:hover {
+
+            background:
+                rgba(255,255,255,.055);
+
+            color:
+                #ffffff;
+
+            transform:
+                translateX(2px);
+
+        }
+
+
+        .sidebar-menu a:hover i {
+
+            color:
+                #ffffff;
+
+        }
+
+
+        .sidebar-menu a.active {
+
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(22,132,255,.95),
+                    rgba(37,140,245,.80)
+                );
+
+            color:
+                #ffffff;
+
+            box-shadow:
+                0 8px 22px
+                rgba(22,132,255,.18);
+
+        }
+
+
+        .sidebar-menu a.active i {
+
+            color:
+                #ffffff;
+
+        }
+
+
+        /* =========================================
+           LOGOUT
+        ========================================== */
+
+        .sidebar-footer {
+
+            padding:
+                17px 16px
+                20px;
+
+            border-top:
+                1px solid
+                rgba(255,255,255,.07);
+
+        }
+
+
+        .btn-logout {
+
+            width: 100%;
+
+            min-height: 44px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+
+            border:
+                1px solid
+                rgba(255,255,255,.10);
+
+            border-radius: 10px;
+
+            background:
+                rgba(255,255,255,.04);
+
+            color:
+                rgba(255,255,255,.73);
+
+            font-size: 14px;
+
+            transition:
+                all .18s ease;
+
+        }
+
+
+        .btn-logout:hover {
+
+            border-color:
+                rgba(255,92,92,.28);
+
+            background:
+                rgba(211,47,47,.13);
+
+            color:
+                #ff9c9c;
+
+        }
+
+
+        /* =========================================
+           CONTEÚDO
+        ========================================== */
+
+        .main-content {
+
+            min-height: 100vh;
+
+            margin-left: 260px;
+
+            padding:
+                32px
+                38px
+                50px;
+
+        }
+
+
+        .main-content h1,
+        .main-content h2,
+        .main-content h3 {
+
+            color:
+                var(--nexora-text);
+
+            font-weight: 650;
+
+            letter-spacing:
+                -.5px;
+
+        }
+
+
+        /* =========================================
+           CARDS
+        ========================================== */
+
+        .card,
+        .card-modern {
+
+            border:
+                1px solid
+                rgba(207,220,233,.62);
+
+            border-radius:
+                16px;
+
+            background:
+                var(--nexora-card);
+
+            box-shadow:
+                0 8px 24px
+                rgba(18,46,72,.055);
+
+        }
+
+
+        /*
+           Removemos aquele efeito antigo que levantava
+           qualquer card ao passar o mouse.
+           Card de tabela não precisa tentar fugir.
+        */
+
+        .card,
+        .card-modern {
+
+            transition:
+                box-shadow .2s ease;
+
+        }
+
+
+        .card:hover,
+        .card-modern:hover {
+
+            transform: none;
+
+            box-shadow:
+                0 10px 28px
+                rgba(18,46,72,.075);
+
+            cursor: default;
+
+        }
+
+
+        .card-body {
+
+            padding:
+                22px;
+
+        }
+
+
+        /* =========================================
+           TABELAS
+        ========================================== */
+
+        .table {
+
+            --bs-table-bg:
+                transparent;
+
+            margin-bottom: 0;
+
+            color:
+                #24354a;
+
+        }
+
+
+        .table thead th {
+
+            padding-top:
+                13px;
+
+            padding-bottom:
+                13px;
+
+            border-bottom:
+                1px solid
+                var(--nexora-border);
+
+            color:
+                #44566c;
+
+            font-size:
+                13px;
+
+            font-weight:
+                700;
+
+            text-transform:
+                none;
+
+        }
+
+
+        .table tbody td {
+
+            padding-top:
+                13px;
+
+            padding-bottom:
+                13px;
+
+            border-color:
+                #edf1f5;
+
+            vertical-align:
+                middle;
+
+        }
+
+
+        .table-hover tbody tr:hover {
+
+            background:
+                #f8fbff;
+
+        }
+
+
+        /* =========================================
+           FORMULÁRIOS
+        ========================================== */
+
+        .form-control,
+        .form-select {
+
+            min-height:
+                44px;
+
+            border:
+                1px solid
+                #d5e0e9;
+
+            border-radius:
+                9px;
+
+            color:
+                var(--nexora-text);
+
+            background:
+                #ffffff;
+
+        }
+
+
         .form-control:focus,
-        .form-select:focus{
-            box-shadow:none;
-            border-color:#2563eb;
+        .form-select:focus {
+
+            border-color:
+                var(--nexora-primary);
+
+            box-shadow:
+                0 0 0
+                3px
+                rgba(22,132,255,.10);
+
         }
 
-        .card-modern,
-        .card {
-            transition: all 0.2s ease;
+
+        /* =========================================
+           BOTÕES
+        ========================================== */
+
+        .btn {
+
+            border-radius:
+                8px;
+
+            font-weight:
+                500;
+
         }
 
-        .card-modern:hover,
-        .card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(0,0,0,.15);
-            cursor: pointer;
+
+        .btn-primary {
+
+            --bs-btn-bg:
+                var(--nexora-primary);
+
+            --bs-btn-border-color:
+                var(--nexora-primary);
+
+            --bs-btn-hover-bg:
+                var(--nexora-primary-hover);
+
+            --bs-btn-hover-border-color:
+                var(--nexora-primary-hover);
+
+            box-shadow:
+                0 6px 16px
+                rgba(22,132,255,.14);
+
         }
+
+
+        .btn-info {
+
+            --bs-btn-bg:
+                #22b8cf;
+
+            --bs-btn-border-color:
+                #22b8cf;
+
+            --bs-btn-color:
+                #ffffff;
+
+        }
+
+
+        /* =========================================
+           BADGES
+        ========================================== */
+
+        .badge {
+
+            padding:
+                6px 9px;
+
+            border-radius:
+                7px;
+
+            font-weight:
+                600;
+
+        }
+
+
+        /* =========================================
+           RESPONSIVO
+        ========================================== */
+
+        @media (max-width: 900px) {
+
+            .sidebar {
+
+                width:
+                    220px;
+
+            }
+
+
+            .main-content {
+
+                margin-left:
+                    220px;
+
+                padding:
+                    26px
+                    22px;
+
+            }
+
+        }
+
+
     </style>
 
 </head>
 
+
 <body>
 
-    <div class="sidebar">
 
-        <h4>🦺 Controle EPI</h4>
+    <!-- =========================================
+         SIDEBAR
+    ========================================== -->
 
-        <div class="text-center mb-4">
+    <aside class="sidebar">
 
-            <small class="text-muted">
-                Usuário Logado
-            </small>
 
-            <p class="fw-bold">
-                {{ request.user.username }}
-            </p>
+        <div class="sidebar-brand">
+
+            <h1 class="brand-name">
+
+                NE<span class="x">X</span>ORA
+
+            </h1>
+
+            <div class="brand-subtitle">
+
+                Gestão Inteligente
+
+            </div>
 
         </div>
 
-        <a href="/" class="{% if request.path == '/' %}active{% endif %}">
-            <i class="bi bi-speedometer2"></i>
-            Dashboard
-        </a>
 
-        <a href="{% url 'listar_funcionarios' %}" class="{% if '/funcionarios/' in request.path %}active{% endif %}">
-            <i class="bi bi-people-fill"></i>
-            Funcionários
-        </a>
+        <div class="sidebar-user">
 
-        <a href="{% url 'listar_epis' %}" class="{% if request.path == '/estoque/' %}active{% endif %}">
-            <i class="bi bi-shield-check"></i>
-            EPIs
-        </a>
-        
-        <a href="{% url 'listar_entregas' %}" class="{% if '/entregas/' in request.path %}active{% endif %}">
-            <i class="bi bi-truck"></i>
-            Entregas
-        </a>
-        
-        <a href="{% url 'controle_estoque' %}" class="{% if '/estoque/controle/' in request.path %}active{% endif %}">
-            <i class="bi bi-box-seam"></i>
-            Estoque
-        </a>
+            <div class="sidebar-user-icon">
 
-        <a href="{% url 'historico_movimentacoes' %}">
-            📋 Histórico Estoque
-        </a>
+                <i class="bi bi-person"></i>
+
+            </div>
 
 
-        {% if user.groups.all %}
+            <div>
 
-            {% for grupo in user.groups.all %}
+                <small>
+                    Usuário logado
+                </small>
 
-                {% if grupo.name == 'Administrador' %}
+                <strong>
+                    {{ request.user.username }}
+                </strong>
 
-                    <a href="{% url 'listar_usuarios' %}">
-                        👤 Usuários
-                    </a>
+            </div>
 
-                {% endif %}
+        </div>
 
-            {% endfor %}
 
-        {% endif %}
 
-        <hr>
+        <nav class="sidebar-menu">
 
-            <form method="post"
+
+            <a
+                href="/"
+                class="{% if request.path == '/' %}active{% endif %}"
+            >
+
+                <i class="bi bi-grid"></i>
+
+                Dashboard
+
+            </a>
+
+
+
+            <a
+                href="{% url 'listar_funcionarios' %}"
+                class="{% if '/funcionarios/' in request.path %}active{% endif %}"
+            >
+
+                <i class="bi bi-people"></i>
+
+                Funcionários
+
+            </a>
+
+
+
+            <a
+                href="{% url 'listar_epis' %}"
+                class="{% if request.path == '/estoque/' %}active{% endif %}"
+            >
+
+                <i class="bi bi-shield-check"></i>
+
+                EPIs
+
+            </a>
+
+
+
+            <a
+                href="{% url 'listar_entregas' %}"
+                class="{% if '/entregas/' in request.path %}active{% endif %}"
+            >
+
+                <i class="bi bi-box-arrow-right"></i>
+
+                Entregas
+
+            </a>
+
+
+
+            <a
+                href="{% url 'controle_estoque' %}"
+                class="{% if '/estoque/controle/' in request.path %}active{% endif %}"
+            >
+
+                <i class="bi bi-box-seam"></i>
+
+                Estoque
+
+            </a>
+
+
+
+            <a
+                href="{% url 'historico_movimentacoes' %}"
+                class="{% if '/estoque/historico/' in request.path %}active{% endif %}"
+            >
+
+                <i class="bi bi-clock-history"></i>
+
+                Histórico Estoque
+
+            </a>
+
+
+
+            {% if user.groups.all %}
+
+                {% for grupo in user.groups.all %}
+
+                    {% if grupo.name == 'Administrador' %}
+
+                        <a
+                            href="{% url 'listar_usuarios' %}"
+                            class="{% if '/usuarios/' in request.path %}active{% endif %}"
+                        >
+
+                            <i class="bi bi-person-gear"></i>
+
+                            Usuários
+
+                        </a>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            {% endif %}
+
+
+        </nav>
+
+
+
+        <div class="sidebar-footer">
+
+            <form
+                method="post"
                 action="{% url 'logout' %}"
-                class="px-3">
+            >
 
                 {% csrf_token %}
 
                 <button
                     type="submit"
-                    class="btn btn-danger w-100">
+                    class="btn-logout"
+                >
+
+                    <i class="bi bi-box-arrow-left"></i>
 
                     Sair
 
@@ -168,14 +916,24 @@
 
             </form>
 
-    </div>
+        </div>
 
-    <div class="main-content">
+
+    </aside>
+
+
+
+    <!-- =========================================
+         CONTEÚDO
+    ========================================== -->
+
+    <main class="main-content">
 
         {% block content %}
         {% endblock %}
 
-    </div>
+    </main>
+
 
 </body>
 
