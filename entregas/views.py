@@ -12,6 +12,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from django.db import transaction
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from django.utils import timezone
 from reportlab.lib import colors
@@ -31,6 +32,10 @@ from collections import OrderedDict
 @login_required
 def listar_entregas(request):
 
+    somente_pendentes = (
+        request.GET.get('pendentes') == '1'
+    )
+
     registros = (
         EntregaEPI.objects
         .select_related(
@@ -47,8 +52,6 @@ def listar_entregas(request):
 
     for registro in registros:
 
-        # Entregas novas são agrupadas pelo token.
-        # Registros antigos sem token permanecem separados.
         chave = (
             str(registro.token_confirmacao)
             if registro.token_confirmacao
@@ -66,13 +69,17 @@ def listar_entregas(request):
                 'quantidade_itens': 0,
                 'quantidade_total': 0,
                 'confirmado': True,
-                'data_confirmacao': registro.data_confirmacao,
+                'data_confirmacao': (
+                    registro.data_confirmacao
+                ),
                 'metodo_confirmacao': (
                     registro.metodo_confirmacao
                 ),
             }
 
-        grupos[chave]['itens'].append(registro)
+        grupos[chave]['itens'].append(
+            registro
+        )
 
         grupos[chave]['quantidade_itens'] += 1
 
@@ -80,7 +87,6 @@ def listar_entregas(request):
             registro.quantidade
         )
 
-        # O grupo só estará confirmado se todos os itens estiverem.
         if not registro.confirmado:
             grupos[chave]['confirmado'] = False
 
@@ -92,70 +98,136 @@ def listar_entregas(request):
                 registro.data_confirmacao
             )
 
+        if (
+            not grupos[chave]['metodo_confirmacao']
+            and registro.metodo_confirmacao
+        ):
+            grupos[chave]['metodo_confirmacao'] = (
+                registro.metodo_confirmacao
+            )
+
     entregas_agrupadas = list(
         grupos.values()
     )
+
+    if somente_pendentes:
+
+        entregas_agrupadas = [
+            grupo
+            for grupo in entregas_agrupadas
+            if not grupo['confirmado']
+        ]
 
     return render(
         request,
         'entregas/listar.html',
         {
-            'entregas_agrupadas': entregas_agrupadas
+            'entregas_agrupadas': entregas_agrupadas,
+            'somente_pendentes': somente_pendentes,
         }
     )
-
+    
 @login_required
 def nova_entrega(request):
 
     if request.method == 'POST':
 
         itens_json = request.POST.get(
-            "itens_entrega",
-            "[]"
+            'itens_entrega',
+            '[]'
         )
 
-        itens = json.loads(itens_json)
+        try:
+            itens = json.loads(itens_json)
+
+        except json.JSONDecodeError:
+            itens = []
 
         form = EntregaForm(request.POST)
 
+        # -------------------------------------------------
+        # 1. PRECISA EXISTIR PELO MENOS UM ITEM
+        # -------------------------------------------------
+
+        if not itens:
+
+            form.add_error(
+                None,
+                'Adicione pelo menos um EPI à entrega.'
+            )
+
+            return render(
+                request,
+                'entregas/form.html',
+                {
+                    'form': form
+                }
+            )
+
+        # -------------------------------------------------
+        # 2. VALIDAR FORMULÁRIO PRINCIPAL
+        # -------------------------------------------------
+
         if form.is_valid():
 
-            funcionario = form.cleaned_data["funcionario"]
-            data_entrega = form.cleaned_data["data_entrega"]
+            funcionario = (
+                form.cleaned_data['funcionario']
+            )
 
-            token = str(uuid.uuid4())
+            data_entrega = (
+                form.cleaned_data['data_entrega']
+            )
+
+            # -------------------------------------------------
+            # 3. VALIDAR TODOS OS ITENS ANTES DE ALTERAR ESTOQUE
+            # -------------------------------------------------
+
+            itens_validados = []
 
             from estoque.models import EPI
 
             for item in itens:
 
-                epi = get_object_or_404(
-                    EPI,
-                    pk=item["epi_id"]
-                )
-                quantidade = int(item["quantidade"])
+                try:
 
-                # Validação de estoque
-                if epi.quantidade_estoque <= 0:
+                    epi_id = int(
+                        item['epi_id']
+                    )
+
+                    quantidade = int(
+                        item['quantidade']
+                    )
+
+                    motivo = item['motivo']
+
+                except (
+                    KeyError,
+                    TypeError,
+                    ValueError
+                ):
 
                     form.add_error(
                         None,
-                        f'O EPI "{epi.nome}" está sem estoque.'
+                        'Existe um item inválido na entrega.'
                     )
 
                     return render(
                         request,
-                        "entregas/form.html",
-                        {"form": form}
+                        'entregas/form.html',
+                        {
+                            'form': form
+                        }
                     )
 
-                if quantidade > epi.quantidade_estoque:
+                # Quantidade precisa ser maior que zero
+
+                if quantidade <= 0:
 
                     form.add_error(
                         None,
                         (
-                            f'O EPI "{epi.nome}" não possui estoque suficiente. '
-                            f'Disponível: {epi.quantidade_estoque} unidade(s).'
+                            'A quantidade dos EPIs '
+                            'deve ser maior que zero.'
                         )
                     )
 
@@ -166,51 +238,199 @@ def nova_entrega(request):
                             'form': form
                         }
                     )
-                # Baixa estoque
-                epi.quantidade_estoque -= quantidade
-                epi.save()
 
-                # Desativa entrega anterior
-                EntregaEPI.objects.filter(
-                    funcionario=funcionario,
-                    epi=epi,
-                    ativo=True
-                ).update(
-                    ativo=False
+                # Somente EPIs ativos podem ser entregues
+
+                epi = (
+                    EPI.objects
+                    .filter(
+                        pk=epi_id,
+                        ativo=True
+                    )
+                    .first()
                 )
 
-                # Nova entrega
-                EntregaEPI.objects.create(
+                if not epi:
 
-                    funcionario=funcionario,
+                    form.add_error(
+                        None,
+                        (
+                            'Um dos EPIs selecionados '
+                            'não existe ou está inativo.'
+                        )
+                    )
 
-                    epi=epi,
+                    return render(
+                        request,
+                        'entregas/form.html',
+                        {
+                            'form': form
+                        }
+                    )
 
-                    quantidade=quantidade,
+                # Motivo precisa ser válido
 
-                    motivo=item["motivo"],
-
-                    data_entrega=data_entrega,
-
-                    data_proxima_troca=(
-                        data_entrega +
-                        timedelta(days=epi.vida_util_dias)
-                    ),
-
-                    token_confirmacao=token,
-
-                    confirmado=False,
-
-                    ativo=True
-
+                motivos_validos = dict(
+                    EntregaEPI.MOTIVOS
                 )
 
-            return redirect("listar_entregas")
+                if motivo not in motivos_validos:
+
+                    form.add_error(
+                        None,
+                        (
+                            f'O motivo informado para '
+                            f'"{epi.nome}" é inválido.'
+                        )
+                    )
+
+                    return render(
+                        request,
+                        'entregas/form.html',
+                        {
+                            'form': form
+                        }
+                    )
+
+                # Verificar estoque
+
+                if epi.quantidade_estoque <= 0:
+
+                    form.add_error(
+                        None,
+                        (
+                            f'O EPI "{epi.nome}" '
+                            'está sem estoque.'
+                        )
+                    )
+
+                    return render(
+                        request,
+                        'entregas/form.html',
+                        {
+                            'form': form
+                        }
+                    )
+
+                if quantidade > epi.quantidade_estoque:
+
+                    form.add_error(
+                        None,
+                        (
+                            f'O EPI "{epi.nome}" não possui '
+                            'estoque suficiente. '
+                            f'Disponível: '
+                            f'{epi.quantidade_estoque} '
+                            'unidade(s).'
+                        )
+                    )
+
+                    return render(
+                        request,
+                        'entregas/form.html',
+                        {
+                            'form': form
+                        }
+                    )
+
+                itens_validados.append({
+                    'epi': epi,
+                    'quantidade': quantidade,
+                    'motivo': motivo,
+                })
+
+            # -------------------------------------------------
+            # 4. TODAS AS VALIDAÇÕES PASSARAM
+            # -------------------------------------------------
+
+            token = str(
+                uuid.uuid4()
+            )
+
+            # -------------------------------------------------
+            # 5. GRAVAR TUDO EM UMA ÚNICA TRANSAÇÃO
+            # -------------------------------------------------
+
+            with transaction.atomic():
+
+                for item in itens_validados:
+
+                    epi = item['epi']
+
+                    quantidade = (
+                        item['quantidade']
+                    )
+
+                    motivo = (
+                        item['motivo']
+                    )
+
+                    # Baixa do estoque
+
+                    epi.quantidade_estoque -= (
+                        quantidade
+                    )
+
+                    epi.save(
+                        update_fields=[
+                            'quantidade_estoque'
+                        ]
+                    )
+
+                    # Desativa entrega anterior
+                    # do mesmo EPI para o funcionário
+
+                    EntregaEPI.objects.filter(
+                        funcionario=funcionario,
+                        epi=epi,
+                        ativo=True
+                    ).update(
+                        ativo=False
+                    )
+
+                    # Cria nova entrega
+
+                    EntregaEPI.objects.create(
+
+                        funcionario=funcionario,
+
+                        epi=epi,
+
+                        quantidade=quantidade,
+
+                        motivo=motivo,
+
+                        data_entrega=data_entrega,
+
+                        data_proxima_troca=(
+                            data_entrega +
+                            timedelta(
+                                days=(
+                                    epi.vida_util_dias
+                                )
+                            )
+                        ),
+
+                        token_confirmacao=token,
+
+                        confirmado=False,
+
+                        ativo=True
+                    )
+
+            return redirect(
+                'listar_entregas'
+            )
 
         else:
 
-            print("ERROS DO FORMULÁRIO:")
-            print(form.errors)
+            print(
+                'ERROS DO FORMULÁRIO:'
+            )
+
+            print(
+                form.errors
+            )
 
     else:
 
@@ -237,7 +457,9 @@ def nova_entrega(request):
                     funcionario_id=funcionario_id,
                     epi_id=epi_id
                 )
-                .order_by('-data_entrega')
+                .order_by(
+                    '-data_entrega'
+                )
                 .first()
             )
 
@@ -246,7 +468,9 @@ def nova_entrega(request):
                 form.initial.update({
                     'funcionario': funcionario_id,
                     'epi': epi_id,
-                    'quantidade': ultima_entrega.quantidade,
+                    'quantidade': (
+                        ultima_entrega.quantidade
+                    ),
                     'motivo': 'troca'
                 })
 

@@ -1,6 +1,9 @@
 from django import forms
 
-from .models import MovimentoEstoque
+from .models import (
+    EPI,
+    MovimentoEstoque
+)
 
 
 class MovimentoEstoqueForm(forms.ModelForm):
@@ -45,3 +48,13 @@ class MovimentoEstoqueForm(forms.ModelForm):
                 }
             ),
         }
+
+    def __init__(self, *args, **kwargs):
+
+        super().__init__(*args, **kwargs)
+
+        self.fields['epi'].queryset = (
+            EPI.objects
+            .filter(ativo=True)
+            .order_by('nome')
+        )

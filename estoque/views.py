@@ -4,7 +4,10 @@ from django.shortcuts import (
     get_object_or_404
 )
 
+from django.urls import reverse
+
 from django.db import models
+from django.db.models import Count
 from .models import EPI, MovimentoEstoque
 from .forms import EPIForm
 from .forms_movimento import MovimentoEstoqueForm
@@ -14,6 +17,8 @@ from io import BytesIO
 
 from django.http import HttpResponse
 from django.utils import timezone
+from django.contrib import messages
+from django.db.models.deletion import ProtectedError
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
@@ -32,13 +37,50 @@ from reportlab.platypus import (
 @login_required
 def listar_epis(request):
 
-    epis = EPI.objects.all()
+    status = request.GET.get(
+        'status',
+        'ativos'
+    )
+
+    if status == 'inativos':
+
+        epis = EPI.objects.filter(
+            ativo=False
+        )
+
+    elif status == 'todos':
+
+        epis = EPI.objects.all()
+
+    else:
+
+        status = 'ativos'
+
+        epis = EPI.objects.filter(
+            ativo=True
+        )
+
+    epis = (
+        epis
+        .annotate(
+            total_movimentacoes=Count(
+                'movimentoestoque',
+                distinct=True
+            ),
+            total_entregas=Count(
+                'entregaepi',
+                distinct=True
+            ),
+        )
+        .order_by('nome')
+    )
 
     return render(
         request,
         'estoque/listar.html',
         {
-            'epis': epis
+            'epis': epis,
+            'status': status,
         }
     )
 
@@ -107,16 +149,107 @@ def excluir_epi(request, pk):
         pk=pk
     )
 
-    epi.delete()
+    possui_movimentacoes = (
+        MovimentoEstoque.objects
+        .filter(epi=epi)
+        .exists()
+    )
+
+    possui_entregas = (
+        epi.entregaepi_set
+        .exists()
+    )
+
+    if possui_movimentacoes or possui_entregas:
+
+        messages.warning(
+            request,
+            (
+                f'O EPI "{epi.nome}" possui histórico de '
+                'entregas ou movimentações e não pode ser excluído. '
+                'Ele foi mantido para preservar o histórico.'
+            )
+        )
+
+        return redirect(
+            'listar_epis'
+        )
+
+    try:
+
+        epi.delete()
+
+        messages.success(
+            request,
+            f'O EPI "{epi.nome}" foi excluído.'
+        )
+
+    except ProtectedError:
+
+        messages.warning(
+            request,
+            (
+                f'O EPI "{epi.nome}" possui registros vinculados '
+                'e não pode ser excluído.'
+            )
+        )
 
     return redirect(
         'listar_epis'
     )
     
 @login_required
+def inativar_epi(request, pk):
+
+    epi = get_object_or_404(
+        EPI,
+        pk=pk
+    )
+
+    epi.ativo = False
+
+    epi.save(
+        update_fields=['ativo']
+    )
+
+    messages.success(
+        request,
+        f'O EPI "{epi.nome}" foi inativado.'
+    )
+
+    return redirect(
+        'listar_epis'
+    )
+    
+@login_required
+def reativar_epi(request, pk):
+
+    epi = get_object_or_404(
+        EPI,
+        pk=pk
+    )
+
+    epi.ativo = True
+
+    epi.save(
+        update_fields=['ativo']
+    )
+
+    messages.success(
+        request,
+        f'O EPI "{epi.nome}" foi reativado.'
+    )
+
+    return redirect(
+        f"{reverse('listar_epis')}?status=inativos"
+    )
+    
+@login_required
 def controle_estoque(request):
 
-    epis = EPI.objects.all()
+    epis = EPI.objects.filter(
+        ativo=True
+    ).order_by('nome')
 
     return render(
         request,
@@ -271,7 +404,9 @@ def exportar_movimentacoes_excel(request):
 
 @login_required
 def gerar_pdf_estoque_baixo(request):
+    
     epis = EPI.objects.filter(
+        ativo=True,
         quantidade_estoque__lte=models.F("estoque_minimo")
     ).order_by("nome")
 

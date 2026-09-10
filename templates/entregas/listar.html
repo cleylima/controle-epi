@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 
+{% load static %}
+
 {% block content %}
 
 <style>
@@ -218,6 +220,27 @@
         color: #8491a1;
     }
 
+    .btn-confirmar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    margin-right: 5px;
+    border: 1px solid rgba(23,145,85,.18);
+    border-radius: 8px;
+    background: rgba(23,145,85,.09);
+    color: #17834f;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .18s ease;
+    }
+
+    .btn-confirmar:hover {
+        background: rgba(23,145,85,.16);
+        color: #116c40;
+    }
+
     .btn-pdf {
         display: inline-flex;
         align-items: center;
@@ -351,7 +374,7 @@
 
                 {% for grupo in entregas_agrupadas %}
 
-                    <tr>
+                    <tr class="card-entrega">
 
                         <td>
 
@@ -449,6 +472,25 @@
 
                         <td>
 
+                            {% if not grupo.confirmado %}
+
+                                <button
+                                    type="button"
+                                    class="btn-confirmar"
+                                    data-entrega-id="{{ grupo.referencia.id }}"
+                                    data-funcionario-nome="{{ grupo.funcionario.nome }}"
+                                    title="Confirmar recebimento por biometria"
+                                >
+
+                                    <i class="bi bi-fingerprint"></i>
+
+                                    Confirmar
+
+                                </button>
+
+                            {% endif %}
+
+
                             <a
                                 href="{% url 'gerar_entrega_pdf' grupo.referencia.id %}"
                                 class="btn-pdf"
@@ -492,5 +534,131 @@
     </div>
 
 </div>
+
+<!-- MODAL DE CONFIRMAÇÃO BIOMÉTRICA -->
+
+<div
+    class="modal fade"
+    id="modalBiometria"
+    tabindex="-1"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <div>
+
+                    <h5 class="modal-title">
+                        Confirmação de recebimento
+                    </h5>
+
+                    <small class="text-muted">
+                        Validação biométrica do funcionário
+                    </small>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Fechar"
+                ></button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <div class="mb-3">
+
+                    <div
+                        class="text-muted"
+                        style="font-size:12px;"
+                    >
+                        Funcionário
+                    </div>
+
+                    <div
+                        id="nomeFuncionario"
+                        style="
+                            font-size:17px;
+                            font-weight:700;
+                            color:#203247;
+                        "
+                    >
+                    </div>
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <div
+                        class="text-muted mb-2"
+                        style="font-size:12px;"
+                    >
+                        EPIs desta entrega
+                    </div>
+
+                    <ul
+                        id="listaEpis"
+                        class="list-group"
+                    >
+                    </ul>
+
+                </div>
+
+
+                <div
+                    id="mensagemBiometria"
+                    class="alert alert-info d-none"
+                    role="alert"
+                >
+                </div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-light"
+                    data-bs-dismiss="modal"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="btnConfirmarBiometria"
+                >
+
+                    <i class="bi bi-fingerprint"></i>
+
+                    Validar biometria
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+    
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="{% static 'terminal/js/terminal.js' %}"></script>
 
 {% endblock %}

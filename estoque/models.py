@@ -37,7 +37,8 @@ class EPI(models.Model):
 
     def __str__(self):
         return self.nome
-    
+
+
 class MovimentoEstoque(models.Model):
 
     TIPOS = [
@@ -48,7 +49,7 @@ class MovimentoEstoque(models.Model):
 
     epi = models.ForeignKey(
         EPI,
-        on_delete=models.CASCADE
+        on_delete=models.PROTECT
     )
 
     tipo = models.CharField(

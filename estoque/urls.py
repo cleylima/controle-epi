@@ -5,6 +5,8 @@ from .views import (
     novo_epi,
     editar_epi,
     excluir_epi,
+    inativar_epi,
+    reativar_epi,
     controle_estoque,
     nova_movimentacao,
     historico_movimentacoes,
@@ -36,6 +38,18 @@ urlpatterns = [
         'excluir/<int:pk>/',
         excluir_epi,
         name='excluir_epi'
+    ),
+    
+    path(
+        'inativar/<int:pk>/',
+        inativar_epi,
+        name='inativar_epi'
+    ),
+
+    path(
+        'reativar/<int:pk>/',
+        reativar_epi,
+        name='reativar_epi'
     ),
     
     path(

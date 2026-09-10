@@ -24,7 +24,7 @@ class EntregaEPI(models.Model):
 
     epi = models.ForeignKey(
         EPI,
-        on_delete=models.CASCADE
+        on_delete=models.PROTECT
     )
 
     quantidade = models.PositiveIntegerField()
@@ -69,12 +69,6 @@ class EntregaEPI(models.Model):
         blank=True,
         null=True
     )
-    
-    metodo_confirmacao = models.CharField(
-        max_length=30,
-        blank=True,
-        null=True
-        )
 
     biometria_confirmada = models.BooleanField(
         default=False
