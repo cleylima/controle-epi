@@ -4,27 +4,27 @@
 
 <style>
 
+    /* ====================================
+       CABEÇALHO
+    ==================================== */
+
     .page-header {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
         gap: 20px;
-
         margin-bottom: 24px;
     }
 
     .page-title {
         margin: 0;
-
         font-size: 31px;
         font-weight: 700;
     }
 
     .page-subtitle {
         margin: 5px 0 0;
-
         color: #7a899b;
-
         font-size: 14px;
     }
 
@@ -35,15 +35,13 @@
 
         padding: 10px 16px;
 
+        border: 1px solid #1684ff;
         border-radius: 9px;
 
         background: #1684ff;
-        border: 1px solid #1684ff;
-
         color: white;
 
         text-decoration: none;
-
         font-size: 14px;
         font-weight: 600;
 
@@ -51,22 +49,19 @@
             0 7px 18px
             rgba(22,132,255,.17);
 
-        transition:
-            .2s ease;
+        transition: .2s ease;
     }
 
     .btn-new:hover {
         background: #0876ec;
         border-color: #0876ec;
-
         color: white;
-
         transform: translateY(-1px);
     }
 
 
     /* ====================================
-       CARD PRINCIPAL
+       CARD
     ==================================== */
 
     .employees-card {
@@ -89,6 +84,52 @@
 
 
     /* ====================================
+       FILTROS
+    ==================================== */
+
+    .status-filters {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+
+    .status-filter {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        min-height: 36px;
+        padding: 0 14px;
+
+        border: 1px solid #d8e2eb;
+        border-radius: 8px;
+
+        background: #ffffff;
+        color: #65768b;
+
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+
+        transition: .2s ease;
+    }
+
+    .status-filter:hover {
+        background: #f5f8fb;
+        color: #33465c;
+    }
+
+    .status-filter.selected {
+        border-color: #1684ff;
+        background: rgba(22,132,255,.09);
+        color: #1178df;
+    }
+
+
+    /* ====================================
        BUSCA
     ==================================== */
 
@@ -96,19 +137,16 @@
         display: flex;
         align-items: center;
         gap: 10px;
-
         margin-bottom: 22px;
     }
 
     .search-wrapper {
-        flex: 1;
-
         position: relative;
+        flex: 1;
     }
 
     .search-icon {
         position: absolute;
-
         left: 15px;
         top: 50%;
 
@@ -116,7 +154,6 @@
             translateY(-50%);
 
         color: #93a3b4;
-
         font-size: 16px;
 
         pointer-events: none;
@@ -139,11 +176,9 @@
         outline: none;
 
         color: #23354a;
-
         font-size: 14px;
 
-        transition:
-            .2s ease;
+        transition: .2s ease;
     }
 
     .search-input::placeholder {
@@ -172,7 +207,6 @@
         border-radius: 9px;
 
         background: #1684ff;
-
         color: white;
 
         font-size: 14px;
@@ -180,8 +214,7 @@
 
         cursor: pointer;
 
-        transition:
-            .2s ease;
+        transition: .2s ease;
     }
 
     .btn-search:hover {
@@ -203,17 +236,14 @@
         border-radius: 9px;
 
         background: white;
-
         color: #65768b;
 
         text-decoration: none;
-
         font-size: 14px;
     }
 
     .btn-clear:hover {
         background: #f7f9fb;
-
         color: #33465c;
     }
 
@@ -222,17 +252,19 @@
        TABELA
     ==================================== */
 
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
     .employees-table {
         width: 100%;
-
         margin: 0;
 
         border-collapse: collapse;
     }
 
     .employees-table thead th {
-        padding:
-            12px 8px;
+        padding: 12px 8px;
 
         border-bottom:
             1px solid
@@ -247,8 +279,7 @@
     }
 
     .employees-table tbody td {
-        padding:
-            13px 8px;
+        padding: 13px 8px;
 
         border-bottom:
             1px solid
@@ -280,8 +311,7 @@
         align-items: center;
         gap: 5px;
 
-        padding:
-            5px 9px;
+        padding: 5px 9px;
 
         border-radius: 7px;
 
@@ -325,6 +355,11 @@
         flex-wrap: wrap;
     }
 
+    .action-form {
+        margin: 0;
+        padding: 0;
+    }
+
     .action-btn {
         min-height: 34px;
 
@@ -333,8 +368,7 @@
         justify-content: center;
         gap: 6px;
 
-        padding:
-            6px 10px;
+        padding: 6px 10px;
 
         border:
             1px solid transparent;
@@ -343,11 +377,13 @@
 
         text-decoration: none;
 
+        font-family: inherit;
         font-size: 12px;
         font-weight: 600;
 
-        transition:
-            .18s ease;
+        cursor: pointer;
+
+        transition: .18s ease;
     }
 
     .action-btn i {
@@ -358,22 +394,14 @@
     /* EDITAR */
 
     .action-edit {
-        border-color:
-            #dce4ec;
-
-        background:
-            #f7f9fb;
-
-        color:
-            #43566d;
+        border-color: #dce4ec;
+        background: #f7f9fb;
+        color: #43566d;
     }
 
     .action-edit:hover {
-        background:
-            #eef3f7;
-
-        color:
-            #24374d;
+        background: #eef3f7;
+        color: #24374d;
     }
 
 
@@ -386,16 +414,14 @@
         background:
             rgba(71,104,137,.08);
 
-        color:
-            #4b6680;
+        color: #4b6680;
     }
 
     .action-history:hover {
         background:
             rgba(71,104,137,.14);
 
-        color:
-            #354f68;
+        color: #354f68;
     }
 
 
@@ -408,16 +434,54 @@
         background:
             rgba(22,132,255,.09);
 
-        color:
-            #1178df;
+        color: #1178df;
     }
 
     .action-bio:hover {
         background:
             rgba(22,132,255,.15);
 
-        color:
-            #0867c8;
+        color: #0867c8;
+    }
+
+
+    /* INATIVAR */
+
+    .action-inactivate {
+        border-color:
+            rgba(245,159,0,.16);
+
+        background:
+            rgba(245,159,0,.09);
+
+        color: #b87400;
+    }
+
+    .action-inactivate:hover {
+        background:
+            rgba(245,159,0,.16);
+
+        color: #946000;
+    }
+
+
+    /* REATIVAR */
+
+    .action-reactivate {
+        border-color:
+            rgba(23,145,85,.16);
+
+        background:
+            rgba(23,145,85,.09);
+
+        color: #17834f;
+    }
+
+    .action-reactivate:hover {
+        background:
+            rgba(23,145,85,.16);
+
+        color: #116c41;
     }
 
 
@@ -430,16 +494,84 @@
         background:
             rgba(220,53,69,.08);
 
-        color:
-            #cc3947;
+        color: #cc3947;
     }
 
     .action-delete:hover {
         background:
             rgba(220,53,69,.14);
 
-        color:
-            #b62c3a;
+        color: #b62c3a;
+    }
+
+
+    /* ====================================
+       PAGINAÇÃO
+    ==================================== */
+
+    .pagination-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+
+        margin-top: 18px;
+        padding-top: 18px;
+
+        border-top:
+            1px solid
+            #edf1f5;
+    }
+
+    .pagination-info {
+        color: #7a899b;
+        font-size: 12px;
+    }
+
+    .pagination-buttons {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .pagination-btn,
+    .pagination-current {
+        min-height: 36px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+
+        padding: 0 12px;
+
+        border:
+            1px solid
+            #d8e2eb;
+
+        border-radius: 8px;
+
+        background: white;
+        color: #52667d;
+
+        text-decoration: none;
+
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .pagination-btn:hover {
+        background: #f5f8fb;
+        color: #33465c;
+    }
+
+    .pagination-current {
+        border-color: #1684ff;
+
+        background:
+            rgba(22,132,255,.09);
+
+        color: #1178df;
     }
 
 
@@ -466,7 +598,6 @@
 
     .empty-employees strong {
         color: #42556c;
-
         font-size: 14px;
     }
 
@@ -494,12 +625,13 @@
             flex-direction: column;
         }
 
-        .employees-card {
-            overflow-x: auto;
+        .employees-table {
+            min-width: 950px;
         }
 
-        .employees-table {
-            min-width: 850px;
+        .pagination-container {
+            align-items: flex-start;
+            flex-direction: column;
         }
 
     }
@@ -540,7 +672,6 @@
 </div>
 
 
-
 <!-- ====================================
      CONTEÚDO
 ==================================== -->
@@ -550,12 +681,52 @@
     <div class="employees-card-body">
 
 
+        <!-- FILTROS -->
+
+        <div class="status-filters">
+
+            <a
+                href="?status=ativos{% if busca %}&q={{ busca|urlencode }}{% endif %}"
+                class="status-filter {% if status == 'ativos' %}selected{% endif %}"
+            >
+                <i class="bi bi-person-check"></i>
+                Ativos
+            </a>
+
+
+            <a
+                href="?status=inativos{% if busca %}&q={{ busca|urlencode }}{% endif %}"
+                class="status-filter {% if status == 'inativos' %}selected{% endif %}"
+            >
+                <i class="bi bi-person-dash"></i>
+                Inativos
+            </a>
+
+
+            <a
+                href="?status=todos{% if busca %}&q={{ busca|urlencode }}{% endif %}"
+                class="status-filter {% if status == 'todos' %}selected{% endif %}"
+            >
+                <i class="bi bi-people"></i>
+                Todos
+            </a>
+
+        </div>
+
+
         <!-- BUSCA -->
 
         <form
             method="get"
             class="search-form"
         >
+
+            <input
+                type="hidden"
+                name="status"
+                value="{{ status }}"
+            >
+
 
             <div class="search-wrapper">
 
@@ -567,7 +738,7 @@
                     type="text"
                     name="q"
                     class="search-input"
-                    placeholder="Buscar por nome, setor ou função..."
+                    placeholder="Buscar por nome, CPF, e-mail, setor ou função..."
                     value="{{ busca }}"
                 >
 
@@ -589,12 +760,10 @@
             {% if busca %}
 
                 <a
-                    href="{% url 'listar_funcionarios' %}"
+                    href="{% url 'listar_funcionarios' %}?status={{ status }}"
                     class="btn-clear"
                 >
-
                     Limpar
-
                 </a>
 
             {% endif %}
@@ -602,244 +771,359 @@
         </form>
 
 
-
         <!-- TABELA -->
 
-        <table class="employees-table">
+        <div class="table-wrapper">
 
-            <thead>
+            <table class="employees-table">
 
-                <tr>
-
-                    <th>
-                        Nome
-                    </th>
-
-                    <th>
-                        Setor
-                    </th>
-
-                    <th>
-                        Função
-                    </th>
-
-                    <th>
-                        Status
-                    </th>
-
-                    <th>
-                        Ações
-                    </th>
-
-                </tr>
-
-            </thead>
-
-
-            <tbody>
-
-                {% for funcionario in funcionarios %}
+                <thead>
 
                     <tr>
 
+                        <th>
+                            Nome
+                        </th>
 
-                        <td>
+                        <th>
+                            Setor
+                        </th>
 
-                            <strong>
-                                {{ funcionario.nome }}
-                            </strong>
+                        <th>
+                            Função
+                        </th>
 
-                        </td>
+                        <th>
+                            Status
+                        </th>
 
-
-                        <td>
-
-                            {{ funcionario.setor }}
-
-                        </td>
-
-
-                        <td>
-
-                            {{ funcionario.funcao }}
-
-                        </td>
-
-
-                        <td>
-
-                            {% if funcionario.ativo %}
-
-                                <span
-                                    class="status-badge active"
-                                >
-
-                                    <span
-                                        class="status-dot"
-                                    ></span>
-
-                                    Ativo
-
-                                </span>
-
-                            {% else %}
-
-                                <span
-                                    class="status-badge inactive"
-                                >
-
-                                    <span
-                                        class="status-dot"
-                                    ></span>
-
-                                    Inativo
-
-                                </span>
-
-                            {% endif %}
-
-                        </td>
-
-
-                        <td>
-
-                            <div class="actions">
-
-
-                                <a
-                                    href="{% url 'editar_funcionario' funcionario.id %}"
-                                    class="action-btn action-edit"
-                                    title="Editar funcionário"
-                                >
-
-                                    <i
-                                        class="bi bi-pencil"
-                                    ></i>
-
-                                    Editar
-
-                                </a>
-
-
-
-                                <a
-                                    href="{% url 'historico_funcionario' funcionario.id %}"
-                                    class="action-btn action-history"
-                                    title="Histórico de entregas"
-                                >
-
-                                    <i
-                                        class="bi bi-clock-history"
-                                    ></i>
-
-                                    Histórico
-
-                                </a>
-
-
-
-                                <a
-                                    href="{% url 'registrar_biometria' funcionario.id %}"
-                                    class="action-btn action-bio"
-                                    title="Biometria"
-                                >
-
-                                    <i
-                                        class="bi bi-fingerprint"
-                                    ></i>
-
-                                    Biometria
-
-                                </a>
-
-
-
-                                <a
-                                    href="{% url 'excluir_funcionario' funcionario.id %}"
-                                    class="action-btn action-delete"
-                                    title="Excluir funcionário"
-
-                                    onclick="
-                                        return confirm(
-                                            'Deseja realmente excluir este funcionário?'
-                                        )
-                                    "
-                                >
-
-                                    <i
-                                        class="bi bi-trash3"
-                                    ></i>
-
-                                    Excluir
-
-                                </a>
-
-
-                            </div>
-
-                        </td>
-
+                        <th>
+                            Ações
+                        </th>
 
                     </tr>
 
-
-                {% empty %}
-
-
-                    <tr>
-
-                        <td
-                            colspan="5"
-                            class="empty-employees"
-                        >
-
-                            <i
-                                class="bi bi-people"
-                            ></i>
+                </thead>
 
 
-                            {% if busca %}
+                <tbody>
+
+                    {% for funcionario in funcionarios %}
+
+                        <tr>
+
+
+                            <td>
 
                                 <strong>
-                                    Nenhum funcionário encontrado
+                                    {{ funcionario.nome }}
                                 </strong>
 
-                                <div>
+                            </td>
 
-                                    Não encontramos resultados para
-                                    "{{ busca }}".
+
+                            <td>
+                                {{ funcionario.setor }}
+                            </td>
+
+
+                            <td>
+                                {{ funcionario.funcao }}
+                            </td>
+
+
+                            <td>
+
+                                {% if funcionario.ativo %}
+
+                                    <span class="status-badge active">
+
+                                        <span class="status-dot"></span>
+
+                                        Ativo
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-badge inactive">
+
+                                        <span class="status-dot"></span>
+
+                                        Inativo
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                <div class="actions">
+
+
+                                    <a
+                                        href="{% url 'editar_funcionario' funcionario.id %}"
+                                        class="action-btn action-edit"
+                                        title="Editar funcionário"
+                                    >
+
+                                        <i class="bi bi-pencil"></i>
+
+                                        Editar
+
+                                    </a>
+
+
+                                    <a
+                                        href="{% url 'historico_funcionario' funcionario.id %}"
+                                        class="action-btn action-history"
+                                        title="Histórico de entregas"
+                                    >
+
+                                        <i class="bi bi-clock-history"></i>
+
+                                        Histórico
+
+                                    </a>
+
+
+                                    <a
+                                        href="{% url 'registrar_biometria' funcionario.id %}"
+                                        class="action-btn action-bio"
+                                        title="Biometria"
+                                    >
+
+                                        <i class="bi bi-fingerprint"></i>
+
+                                        Biometria
+
+                                    </a>
+
+
+                                    <!-- INATIVAR / REATIVAR -->
+
+                                    <form
+                                        method="post"
+                                        action="{% url 'alterar_status_funcionario' funcionario.id %}"
+                                        class="action-form"
+                                    >
+
+                                        {% csrf_token %}
+
+                                        {% if funcionario.ativo %}
+
+                                            <button
+                                                type="submit"
+                                                class="action-btn action-inactivate"
+                                                title="Inativar funcionário"
+                                                onclick="return confirm(
+                                                    'Deseja realmente inativar este funcionário?'
+                                                )"
+                                            >
+
+                                                <i class="bi bi-person-dash"></i>
+
+                                                Inativar
+
+                                            </button>
+
+                                        {% else %}
+
+                                            <button
+                                                type="submit"
+                                                class="action-btn action-reactivate"
+                                                title="Reativar funcionário"
+                                            >
+
+                                                <i class="bi bi-person-check"></i>
+
+                                                Reativar
+
+                                            </button>
+
+                                        {% endif %}
+
+                                    </form>
+
+
+                                    <!-- EXCLUSÃO DEFINITIVA -->
+
+                                    {% if not funcionario.tem_entregas %}
+
+                                        <form
+                                            method="post"
+                                            action="{% url 'excluir_funcionario' funcionario.id %}"
+                                            class="action-form"
+                                        >
+
+                                            {% csrf_token %}
+
+                                            <button
+                                                type="submit"
+                                                class="action-btn action-delete"
+                                                title="Excluir definitivamente"
+                                                onclick="return confirm(
+                                                    'Deseja realmente excluir este funcionário definitivamente?'
+                                                )"
+                                            >
+
+                                                <i class="bi bi-trash3"></i>
+
+                                                Excluir
+
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
 
                                 </div>
 
-                            {% else %}
+                            </td>
 
-                                <strong>
-                                    Nenhum funcionário cadastrado
-                                </strong>
-
-                                <div>
-
-                                    Cadastre o primeiro funcionário
-                                    para começar.
-
-                                </div>
-
-                            {% endif %}
-
-                        </td>
-
-                    </tr>
+                        </tr>
 
 
-                {% endfor %}
+                    {% empty %}
 
-            </tbody>
+                        <tr>
 
-        </table>
+                            <td
+                                colspan="5"
+                                class="empty-employees"
+                            >
+
+                                <i class="bi bi-people"></i>
+
+
+                                {% if busca %}
+
+                                    <strong>
+                                        Nenhum funcionário encontrado
+                                    </strong>
+
+                                    <div>
+                                        Não encontramos resultados para "{{ busca }}".
+                                    </div>
+
+                                {% else %}
+
+                                    <strong>
+                                        Nenhum funcionário encontrado
+                                    </strong>
+
+                                    <div>
+                                        Não existem funcionários nessa categoria.
+                                    </div>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- PAGINAÇÃO -->
+
+        {% if funcionarios.paginator.count %}
+
+            <div class="pagination-container">
+
+                <div class="pagination-info">
+
+                    Mostrando
+
+                    <strong>
+                        {{ funcionarios.start_index }}
+                    </strong>
+
+                    a
+
+                    <strong>
+                        {{ funcionarios.end_index }}
+                    </strong>
+
+                    de
+
+                    <strong>
+                        {{ funcionarios.paginator.count }}
+                    </strong>
+
+                    funcionário{{ funcionarios.paginator.count|pluralize:"s" }}
+
+                </div>
+
+
+                {% if funcionarios.has_other_pages %}
+
+                    <div class="pagination-buttons">
+
+
+                        {% if funcionarios.has_previous %}
+
+                            <a
+                                class="pagination-btn"
+                                href="?page={{ funcionarios.previous_page_number }}&status={{ status }}{% if busca %}&q={{ busca|urlencode }}{% endif %}"
+                            >
+
+                                <i class="bi bi-chevron-left"></i>
+
+                                Anterior
+
+                            </a>
+
+                        {% endif %}
+
+
+                        <span class="pagination-current">
+
+                            Página
+                            {{ funcionarios.number }}
+                            de
+                            {{ funcionarios.paginator.num_pages }}
+
+                        </span>
+
+
+                        {% if funcionarios.has_next %}
+
+                            <a
+                                class="pagination-btn"
+                                href="?page={{ funcionarios.next_page_number }}&status={{ status }}{% if busca %}&q={{ busca|urlencode }}{% endif %}"
+                            >
+
+                                Próxima
+
+                                <i class="bi bi-chevron-right"></i>
+
+                            </a>
+
+                        {% endif %}
+
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
 
     </div>
 
 </section>
-
 
 {% endblock %}

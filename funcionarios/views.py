@@ -1,12 +1,20 @@
-from django.shortcuts import render, redirect
-from django.db.models import Q
-from .models import Funcionario
-from .forms import FuncionarioForm
-from django.shortcuts import render, redirect, get_object_or_404
-from entregas.models import EntregaEPI
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models import (
+    Q,
+    Count,
+    Exists,
+    OuterRef,
+)
+from django.db.models.deletion import ProtectedError
 from django.http import HttpResponse
-from datetime import date
+from django.shortcuts import (
+    render,
+    redirect,
+    get_object_or_404,
+)
+from django.views.decorators.http import require_POST
 
 from reportlab.platypus import (
     SimpleDocTemplate,
@@ -18,30 +26,124 @@ from reportlab.platypus import (
 
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet
+
+from .models import Funcionario
+from .forms import FuncionarioForm
 from entregas.models import EntregaEPI
 
 @login_required
 def listar_funcionarios(request):
 
-    busca = request.GET.get('q', '').strip()
+    busca = request.GET.get(
+        "q",
+        ""
+    ).strip()
 
-    funcionarios = Funcionario.objects.all()
+    status = request.GET.get(
+        "status",
+        "ativos"
+    )
 
-    if busca:
+    if status not in {
+        "ativos",
+        "inativos",
+        "todos",
+    }:
+        status = "ativos"
+
+    entregas_funcionario = (
+        EntregaEPI.objects
+        .filter(
+            funcionario_id=OuterRef("pk")
+        )
+    )
+
+    funcionarios = (
+        Funcionario.objects
+        .annotate(
+            tem_entregas=Exists(
+                entregas_funcionario
+            )
+        )
+    )
+
+    # =========================
+    # STATUS
+    # =========================
+
+    if status == "ativos":
+
         funcionarios = funcionarios.filter(
-            Q(nome__icontains=busca) |
-            Q(setor__icontains=busca) |
-            Q(funcao__icontains=busca)
+            ativo=True
         )
 
-    funcionarios = funcionarios.order_by('nome')
+    elif status == "inativos":
+
+        funcionarios = funcionarios.filter(
+            ativo=False
+        )
+
+    # status == todos:
+    # não aplicamos filtro
+
+    # =========================
+    # PESQUISA
+    # =========================
+
+    if busca:
+
+        funcionarios = funcionarios.filter(
+            Q(
+                nome__icontains=busca
+            )
+            |
+            Q(
+                cpf__icontains=busca
+            )
+            |
+            Q(
+                email__icontains=busca
+            )
+            |
+            Q(
+                setor__icontains=busca
+            )
+            |
+            Q(
+                funcao__icontains=busca
+            )
+        )
+
+    funcionarios = funcionarios.order_by(
+        "nome"
+    )
+
+    # =========================
+    # PAGINAÇÃO
+    # =========================
+
+    paginator = Paginator(
+        funcionarios,
+        50
+    )
+
+    numero_pagina = request.GET.get(
+        "page"
+    )
+
+    pagina = paginator.get_page(
+        numero_pagina
+    )
 
     return render(
         request,
-        'funcionarios/listar.html',
+        "funcionarios/listar.html",
         {
-            'funcionarios': funcionarios,
-            'busca': busca,
+            "funcionarios": pagina,
+            "pagina": pagina,
+            "busca": busca,
+            "status": status,
+            "total_funcionarios": paginator.count,
         }
     )
 
@@ -68,14 +170,17 @@ def novo_funcionario(request):
     )
 
 @login_required
-def editar_funcionario(request, pk):
+def editar_funcionario(
+    request,
+    pk
+):
 
     funcionario = get_object_or_404(
         Funcionario,
         pk=pk
     )
 
-    if request.method == 'POST':
+    if request.method == "POST":
 
         form = FuncionarioForm(
             request.POST,
@@ -83,8 +188,17 @@ def editar_funcionario(request, pk):
         )
 
         if form.is_valid():
+
             form.save()
-            return redirect('listar_funcionarios')
+
+            messages.success(
+                request,
+                "Funcionário atualizado com sucesso."
+            )
+
+            return redirect(
+                "listar_funcionarios"
+            )
 
     else:
 
@@ -92,75 +206,252 @@ def editar_funcionario(request, pk):
             instance=funcionario
         )
 
-    entregas = (
+    # =========================
+    # ENTREGAS
+    # =========================
+
+    entregas_qs = (
         EntregaEPI.objects
-        .filter(funcionario=funcionario)
-        .order_by('-data_entrega')
+        .filter(
+            funcionario=funcionario
+        )
+        .select_related(
+            "epi"
+        )
+        .order_by(
+            "-data_entrega",
+            "-id"
+        )
     )
 
-    total_entregas = entregas.count()
+    # =========================
+    # CONTADORES
+    # =========================
 
-    entregas_confirmadas = entregas.filter(
-        confirmado=True
-    ).count()
+    resumo = entregas_qs.aggregate(
 
-    entregas_pendentes = entregas.filter(
-        confirmado=False
-    ).count()
-    
-    epis_ativos = entregas.filter(
-        ativo=True
+        total=Count(
+            "id"
+        ),
+
+        confirmadas=Count(
+            "id",
+            filter=Q(
+                confirmado=True
+            )
+        ),
+
+        pendentes=Count(
+            "id",
+            filter=Q(
+                confirmado=False
+            )
+        ),
+    )
+
+    # =========================
+    # EPIs ATIVOS
+    # =========================
+
+    epis_ativos = (
+        entregas_qs
+        .filter(
+            ativo=True
+        )
+    )
+
+    # =========================
+    # PAGINAÇÃO DO HISTÓRICO
+    # =========================
+
+    paginator = Paginator(
+        entregas_qs,
+        25
+    )
+
+    pagina_entregas = (
+        paginator.get_page(
+            request.GET.get(
+                "entregas_page"
+            )
+        )
     )
 
     return render(
         request,
-        'funcionarios/form.html',
+        "funcionarios/form.html",
         {
-            'form': form,
-            'funcionario': funcionario,
-            'entregas': entregas,
-            'total_entregas': total_entregas,
-            'entregas_confirmadas': entregas_confirmadas,
-            'entregas_pendentes': entregas_pendentes,
-            'epis_ativos': epis_ativos,
-        
+            "form": form,
+            "funcionario": funcionario,
+
+            "entregas": pagina_entregas,
+            "pagina_entregas": pagina_entregas,
+
+            "total_entregas": resumo[
+                "total"
+            ],
+
+            "entregas_confirmadas": resumo[
+                "confirmadas"
+            ],
+
+            "entregas_pendentes": resumo[
+                "pendentes"
+            ],
+
+            "epis_ativos": epis_ativos,
         }
     )
 
 
 @login_required
-def excluir_funcionario(request, pk):
+@require_POST
+def excluir_funcionario(
+    request,
+    pk
+):
 
     funcionario = get_object_or_404(
         Funcionario,
         pk=pk
     )
 
-    funcionario.delete()
+    possui_historico = (
+        EntregaEPI.objects
+        .filter(
+            funcionario=funcionario
+        )
+        .exists()
+    )
+
+    if possui_historico:
+
+        messages.error(
+            request,
+            (
+                "Este funcionário possui histórico de "
+                "entregas e não pode ser excluído. "
+                "Utilize a opção Inativar."
+            )
+        )
+
+        return redirect(
+            "listar_funcionarios"
+        )
+
+    try:
+
+        funcionario.delete()
+
+        messages.success(
+            request,
+            "Funcionário excluído com sucesso."
+        )
+
+    except ProtectedError:
+
+        messages.error(
+            request,
+            (
+                "Este funcionário possui registros "
+                "relacionados e não pode ser excluído."
+            )
+        )
 
     return redirect(
-        'listar_funcionarios'
-    )
-    
+        "listar_funcionarios"
+    )   
 
 @login_required
-def historico_funcionario(request, pk):
+@require_POST
+def alterar_status_funcionario(
+    request,
+    pk
+):
 
     funcionario = get_object_or_404(
         Funcionario,
         pk=pk
     )
 
-    entregas = EntregaEPI.objects.filter(
-        funcionario=funcionario
-    ).order_by('-data_entrega')
+    funcionario.ativo = (
+        not funcionario.ativo
+    )
+
+    funcionario.save(
+        update_fields=[
+            "ativo"
+        ]
+    )
+
+    if funcionario.ativo:
+
+        messages.success(
+            request,
+            (
+                f"{funcionario.nome} "
+                "foi reativado."
+            )
+        )
+
+    else:
+
+        messages.success(
+            request,
+            (
+                f"{funcionario.nome} "
+                "foi inativado."
+            )
+        )
+
+    return redirect(
+        "listar_funcionarios"
+    )
+
+
+@login_required
+def historico_funcionario(
+    request,
+    pk
+):
+
+    funcionario = get_object_or_404(
+        Funcionario,
+        pk=pk
+    )
+
+    entregas = (
+        EntregaEPI.objects
+        .filter(
+            funcionario=funcionario
+        )
+        .select_related(
+            "epi"
+        )
+        .order_by(
+            "-data_entrega",
+            "-id"
+        )
+    )
+
+    paginator = Paginator(
+        entregas,
+        50
+    )
+
+    pagina = paginator.get_page(
+        request.GET.get(
+            "page"
+        )
+    )
 
     return render(
         request,
-        'funcionarios/historico.html',
+        "funcionarios/historico.html",
         {
-            'funcionario': funcionario,
-            'entregas': entregas
+            "funcionario": funcionario,
+            "entregas": pagina,
+            "pagina": pagina,
         }
     )
 
@@ -183,8 +474,16 @@ def gerar_ficha_epi_pdf(request, pk):
 
     entregas = (
         EntregaEPI.objects
-        .filter(funcionario=funcionario)
-        .order_by('-data_entrega')
+        .filter(
+            funcionario=funcionario
+        )
+        .select_related(
+            "epi"
+        )
+        .order_by(
+            "-data_entrega",
+            "-id"
+        )
     )
 
     response = HttpResponse(

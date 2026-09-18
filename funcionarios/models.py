@@ -2,10 +2,11 @@ from django.db import models
 
 
 class Funcionario(models.Model):
+
     nome = models.CharField(
         max_length=150
     )
-    
+
     cpf = models.CharField(
         max_length=14,
         unique=True,
@@ -40,6 +41,16 @@ class Funcionario(models.Model):
     criado_em = models.DateTimeField(
         auto_now_add=True
     )
+
+    class Meta:
+        ordering = ["nome"]
+
+        indexes = [
+            models.Index(
+                fields=["ativo", "nome"],
+                name="func_ativo_nome_idx"
+            ),
+        ]
 
     def __str__(self):
         return self.nome

@@ -19,7 +19,7 @@ class EntregaEPI(models.Model):
 
     funcionario = models.ForeignKey(
         Funcionario,
-        on_delete=models.CASCADE
+        on_delete=models.PROTECT
     )
 
     epi = models.ForeignKey(
